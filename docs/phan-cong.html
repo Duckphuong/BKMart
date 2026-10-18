@@ -1,0 +1,576 @@
+<title>Phân công BTL BKMart</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: tài liệu dạng sổ tay kỹ thuật — thanh tab thành viên dính trên cùng, nội dung một cột ~72ch, bảng cuộn ngang trong khung riêng */
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --fg:#1b2420; --muted:#5b6862; --line:#dde3df;
+  --accent:#16695a; --accent-soft:#e2f0ec; --warn:#9a5b00; --warn-soft:#fbf1df;
+  --danger:#a83232; --danger-soft:#f8e4e4; --code-bg:#eef2ef;
+  --tv1:#16695a; --tv2:#3b5bb5; --tv3:#8a4fb0; --tv4:#b5562e;
+  --f-display:"Lexend",system-ui,sans-serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1a211e; --fg:#e4ebe7; --muted:#9aa8a1; --line:#2c3632;
+  --accent:#5cc7ad; --accent-soft:#1d3a33; --warn:#e6b059; --warn-soft:#3a2e1a;
+  --danger:#ef8a8a; --danger-soft:#3d2222; --code-bg:#202925;
+  --tv1:#5cc7ad; --tv2:#8aa5ff; --tv3:#cf9cf0; --tv4:#f0a07a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1a211e; --fg:#e4ebe7; --muted:#9aa8a1; --line:#2c3632;
+  --accent:#5cc7ad; --accent-soft:#1d3a33; --warn:#e6b059; --warn-soft:#3a2e1a;
+  --danger:#ef8a8a; --danger-soft:#3d2222; --code-bg:#202925;
+  --tv1:#5cc7ad; --tv2:#8aa5ff; --tv3:#cf9cf0; --tv4:#f0a07a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:920px;margin:0 auto;padding-block:28px 64px}
+header.top{display:grid;gap:6px;padding-block:8px 18px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(26px,4vw,34px)}
+h2{font-size:22px;margin-top:34px;padding-top:6px}
+h3{font-size:17.5px;margin-top:24px}
+h4{font-size:15px;margin-top:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+p{margin:8px 0;max-width:72ch}
+ul,ol{margin:8px 0;padding-left:22px;max-width:72ch}
+li{margin:3px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:13px;line-height:1.55;background:var(--code-bg);padding:12px 14px;border-radius:8px;overflow-x:auto;margin:10px 0}
+pre code{background:none;padding:0}
+.lead{color:var(--muted);font-size:16px}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:4px;overflow-x:auto;padding-block:8px;margin-bottom:8px}
+nav.tabs button{font:600 14px var(--f-body);color:var(--muted);background:none;border:1px solid transparent;border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px}
+nav.tabs button:hover{background:var(--surface);color:var(--fg)}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);border-color:var(--line)}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.d1{background:var(--tv1)}.d2{background:var(--tv2)}.d3{background:var(--tv3)}.d4{background:var(--tv4)}
+.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--code-bg);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.note{border-radius:8px;padding:10px 14px;margin:12px 0;max-width:72ch}
+.note.warn{background:var(--warn-soft);color:var(--fg)}
+.note.warn strong:first-child{color:var(--warn)}
+.note.danger{background:var(--danger-soft)}
+.note.danger strong:first-child{color:var(--danger)}
+.note.tip{background:var(--accent-soft)}
+.note.tip strong:first-child{color:var(--accent)}
+.member-head{display:grid;gap:4px;padding:16px 18px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin-top:10px}
+.member-head .role{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.chip.on{color:var(--accent);border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.grid2>div{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.grid2 h4{margin-top:0}
+ol.steps{counter-reset:s;list-style:none;padding-left:0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:36px;margin:12px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 13px/24px var(--f-mono);text-align:center}
+ul.out{list-style:none;padding-left:0}
+ul.out li{padding-left:26px;position:relative}
+ul.out li::before{content:"";position:absolute;left:2px;top:7px;width:13px;height:13px;border:1.5px solid var(--accent);border-radius:3px}
+.tag{font:600 11px var(--f-mono);padding:1px 6px;border-radius:4px;background:var(--code-bg);color:var(--muted)}
+footer{margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:no-preference){section.panel{animation:fade .18s ease-out}}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <span class="eyebrow">Hệ Quản trị CSDL · HK261 · Nhóm 4 người</span>
+  <h1>Phân công BTL: sàn TMĐT BKMart trên Oracle và MongoDB</h1>
+  <p class="lead">BKMart là một sàn thương mại điện tử kiểu Shopee: có người mua, người bán (shop) và quản trị viên. Tài liệu này tóm tắt đề, chốt kế hoạch chung, rồi giao việc chi tiết cho từng thành viên, gồm cách làm, gợi ý và đầu ra phải nộp.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Các phần">
+  <button role="tab" id="t-de" aria-controls="p-de" data-tab="de"><span class="dot"></span>Đề bài</button>
+  <button role="tab" id="t-chung" aria-controls="p-chung" data-tab="chung"><span class="dot"></span>Kế hoạch chung</button>
+  <button role="tab" id="t-tv1" aria-controls="p-tv1" data-tab="tv1"><span class="dot d1"></span>TV1 · Storage</button>
+  <button role="tab" id="t-tv2" aria-controls="p-tv2" data-tab="tv2"><span class="dot d2"></span>TV2 · Indexing</button>
+  <button role="tab" id="t-tv3" aria-controls="p-tv3" data-tab="tv3"><span class="dot d3"></span>TV3 · Transaction</button>
+  <button role="tab" id="t-tv4" aria-controls="p-tv4" data-tab="tv4"><span class="dot d4"></span>TV4 · Concurrency</button>
+  <button role="tab" id="t-nop" aria-controls="p-nop" data-tab="nop"><span class="dot"></span>Báo cáo &amp; nộp bài</button>
+</nav>
+
+<!-- ============ ĐỀ BÀI ============ -->
+<section class="panel" role="tabpanel" id="p-de" aria-labelledby="t-de">
+<h2>Đề bài yêu cầu gì</h2>
+<div class="tbl"><table>
+<tr><th>Hạng mục</th><th>Yêu cầu (áp cho nhóm 4 người)</th></tr>
+<tr><td>Topic DBMS</td><td>Mỗi người nghiên cứu ít nhất 1 topic, tổng cộng 4 trong 6 topic: Storage, Indexing, Query processing, Transaction, Concurrency control, Backup &amp; recovery. Mỗi topic phải <b>demo trên cả 2 DBMS</b>, <b>so sánh</b> và <b>kết luận DBMS nào hợp với bối cảnh</b> của nhóm. 2 topic còn lại làm thêm thì được cộng bonus.</td></tr>
+<tr><td>Ứng dụng</td><td>Chạy được trên ít nhất 1 DBMS. Đề ưu tiên web app và kiến trúc client-server, n-tier, MVC hoặc SOA. Kiến trúc và công nghệ phải được trình bày trong báo cáo.</td></tr>
+<tr><td>Chức năng</td><td>Ít nhất <b>8 functional requirement</b> (2 × 4 người), <b>không tính</b> đăng nhập và đăng xuất.</td></tr>
+<tr><td>Loại truy vấn</td><td>Phải có đủ 8 loại: (a) Insert, (b) Delete, (c) Update, (d) Query 1 điều kiện, (e) Query điều kiện kết hợp, (f) Join, (g) Subquery, (h) Aggregate.</td></tr>
+<tr><td>Nộp bài</td><td>Báo cáo kỹ thuật bằng PDF và sản phẩm chạy được. Nhóm trưởng nộp <b>1 file zip duy nhất</b> lên LMS. Thuyết trình tuần 47–50: <b>mỗi người tự trình bày phần mình</b>, có demo cả 2 DBMS và ứng dụng.</td></tr>
+</table></div>
+
+<h3>Thang điểm và cách lấy mức 8.5–10</h3>
+<div class="tbl"><table>
+<tr><th>Tiêu chí</th><th>%</th><th>Điều kiện đạt mức 8.5–10</th></tr>
+<tr><td>Demonstration</td><td>30</td><td>Mọi topic đều được demo <b>đúng</b>. Chỉ cần sai một phần là rơi xuống mức 6.5–8.5.</td></tr>
+<tr><td>Application</td><td>30</td><td>Hơn 85% chức năng và loại truy vấn chạy đúng, giao diện thân thiện và theo best practice.</td></tr>
+<tr><td>Cấu trúc báo cáo</td><td>10</td><td>Từ 4 đến 7 chương, có Introduction, Conclusion kèm tự đánh giá, và References.</td></tr>
+<tr><td>Nội dung báo cáo</td><td>10</td><td>Đáp ứng hơn 90% yêu cầu đề.</td></tr>
+<tr><td>Thuyết trình</td><td>10</td><td>Trình bày rõ ràng, tự tin, có demo cả DBMS lẫn ứng dụng.</td></tr>
+<tr><td>Teamwork</td><td>10</td><td>Báo cáo đóng góp chi tiết của từng người và có <b>ít nhất 1 biên bản họp</b>.</td></tr>
+</table></div>
+
+<h3>Bonus (tối đa +2)</h3>
+<div class="tbl"><table>
+<tr><th>Điểm</th><th>Điều kiện</th><th>Kế hoạch của nhóm</th></tr>
+<tr><td>+0.5</td><td>Có thêm phần lý thuyết</td><td rowspan="4">Làm thêm cả 2 topic còn lại: TV1 làm Backup &amp; recovery, TV2 làm Query processing. Đưa luôn các topic vào ứng dụng: checkout dùng transaction, flash sale dùng concurrency control, trang tìm kiếm dùng index, trang admin có backup. Mục tiêu là lấy mức +2.</td></tr>
+<tr><td>+1</td><td>Lý thuyết, có ví dụ và so sánh 2 DBMS</td></tr>
+<tr><td>+1.5</td><td>Như trên và đưa một phần vào ứng dụng</td></tr>
+<tr><td>+2</td><td>Lý thuyết và thực hành, đưa đầy đủ vào ứng dụng</td></tr>
+</table></div>
+</section>
+
+<!-- ============ KẾ HOẠCH CHUNG ============ -->
+<section class="panel" role="tabpanel" id="p-chung" aria-labelledby="t-chung" hidden>
+<h2>Bối cảnh và kiến trúc</h2>
+<p><b>BKMart</b> có 3 vai trò: <i>người mua</i> (tìm, mua, đánh giá), <i>người bán</i> (mở shop, đăng sản phẩm, xem doanh thu) và <i>admin</i> (quản lý danh mục, flash sale, thống kê toàn sàn).</p>
+<p>Kết luận mà cả nhóm hướng tới là dùng <b>polyglot persistence</b>, tức mỗi loại dữ liệu đặt ở DBMS hợp với nó nhất:</p>
+<div class="grid2">
+  <div><h4>Oracle: dữ liệu giao dịch</h4><p>Bảng users, shops, categories, products (giá, tồn kho), orders, order_items, payments, vouchers, flash_sales. Đây là phần cần ACID mạnh, ràng buộc toàn vẹn và nhiều phép join.</p></div>
+  <div><h4>MongoDB: dữ liệu linh hoạt</h4><p>Collection product_details (mô tả, thuộc tính khác nhau theo ngành hàng, ảnh, biến thể), reviews, carts, activity_logs. Đây là phần schema thay đổi nhiều, đọc nhiều và có lượng ghi lớn.</p></div>
+</div>
+<p><b>Công nghệ:</b> React + Vite ở frontend; Node.js + Express ở backend theo mô hình MVC (routes → controllers → services → repositories), dùng driver <code>oracledb</code> và <code>mongodb</code>. Docker chạy Oracle Database 23ai Free và MongoDB 7 dạng <b>replica set</b> (bắt buộc để dùng được transaction). Code quản lý trên GitHub.</p>
+
+<h2>Chức năng ứng dụng và người phụ trách</h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>Chức năng</th><th>Loại query</th><th>DB</th><th>Phụ trách</th></tr>
+<tr><td>F1</td><td>Người bán quản lý sản phẩm: thêm, sửa, ẩn, xóa; thuộc tính linh hoạt theo ngành hàng</td><td>a, b, c, d</td><td>Oracle + Mongo</td><td><span class="dot d1" style="display:inline-block"></span> TV1</td></tr>
+<tr><td>F2</td><td>Admin quản lý danh mục và shop; xem danh sách sản phẩm theo shop</td><td>a, c, d, f</td><td>Oracle</td><td><span class="dot d1" style="display:inline-block"></span> TV1</td></tr>
+<tr><td>F3</td><td>Tìm kiếm và lọc sản phẩm (từ khóa, danh mục, khoảng giá, rating, sắp xếp, phân trang)</td><td>d, e</td><td>Oracle (+ Mongo text)</td><td><span class="dot d2" style="display:inline-block"></span> TV2</td></tr>
+<tr><td>F4</td><td>Chi tiết sản phẩm, viết đánh giá, điểm trung bình và phân bố số sao</td><td>a, f, h</td><td>Mongo + Oracle</td><td><span class="dot d2" style="display:inline-block"></span> TV2</td></tr>
+<tr><td>F5</td><td>Giỏ hàng: thêm, đổi số lượng, xóa, gom theo shop</td><td>a, b, c</td><td>Mongo</td><td><span class="dot d3" style="display:inline-block"></span> TV3</td></tr>
+<tr><td>F6</td><td>Đặt hàng / checkout: tạo đơn, trừ kho, áp voucher, ghi thanh toán</td><td>a, c, <b>Transaction</b></td><td>Oracle</td><td><span class="dot d3" style="display:inline-block"></span> TV3</td></tr>
+<tr><td>F7</td><td>Lịch sử đơn hàng, hủy đơn (hoàn kho), người bán cập nhật trạng thái đơn</td><td>c, f, e</td><td>Oracle</td><td><span class="dot d3" style="display:inline-block"></span> TV3</td></tr>
+<tr><td>F8</td><td>Flash sale: số lượng giới hạn, nhiều người mua cùng lúc</td><td>c, <b>Concurrency</b></td><td>Oracle + Mongo</td><td><span class="dot d4" style="display:inline-block"></span> TV4</td></tr>
+<tr><td>F9</td><td>Dashboard thống kê: doanh thu theo tháng, top sản phẩm bán chạy hơn mức trung bình, khách chưa từng mua, top shop</td><td>f, g, h</td><td>Oracle</td><td><span class="dot d4" style="display:inline-block"></span> TV4</td></tr>
+</table></div>
+<p>Tổng cộng 9 chức năng, vượt yêu cầu 8 một chức năng để dự phòng. Đăng ký và đăng nhập có sẵn trong dự án nền và không được tính vào số này.</p>
+
+<h3>Đối chiếu 8 loại truy vấn (đưa nguyên bảng này vào báo cáo)</h3>
+<div class="tbl"><table>
+<tr><th>Loại</th><th>Ví dụ trong BKMart</th><th>Chức năng</th></tr>
+<tr><td>a. Insert</td><td>Đăng sản phẩm; thêm vào giỏ; tạo đơn hàng</td><td>F1, F5, F6</td></tr>
+<tr><td>b. Delete</td><td>Xóa sản phẩm chưa có đơn; xóa món khỏi giỏ</td><td>F1, F5</td></tr>
+<tr><td>c. Update</td><td>Sửa giá; đổi trạng thái đơn; trừ kho</td><td>F1, F6, F7</td></tr>
+<tr><td>d. Query 1 điều kiện</td><td>Danh sách sản phẩm theo <code>shop_id</code></td><td>F1, F2</td></tr>
+<tr><td>e. Query điều kiện kết hợp</td><td>Theo danh mục, giá trong khoảng [min, max], rating ≥ 4, còn hàng</td><td>F3, F7</td></tr>
+<tr><td>f. Join</td><td>Đơn hàng JOIN order_items JOIN products JOIN shops</td><td>F2, F7, F9</td></tr>
+<tr><td>g. Subquery</td><td>Sản phẩm có số lượng bán &gt; trung bình; khách <code>NOT EXISTS</code> đơn hàng</td><td>F9</td></tr>
+<tr><td>h. Aggregate</td><td>Doanh thu theo tháng (<code>SUM … GROUP BY</code>); điểm đánh giá trung bình</td><td>F4, F9</td></tr>
+</table></div>
+
+<h2>Phân công topic</h2>
+<div class="tbl"><table>
+<tr><th>Thành viên</th><th>Topic chính</th><th>Topic bonus</th><th>Chức năng app</th><th>Việc chung</th></tr>
+<tr><td><span class="dot d1" style="display:inline-block"></span> TV1 (nhóm trưởng)</td><td>Data storage &amp; management</td><td>Backup &amp; recovery</td><td>F1, F2</td><td>Dự án nền, ERD, schema, seed, ghép báo cáo, biên bản họp, nộp bài</td></tr>
+<tr><td><span class="dot d2" style="display:inline-block"></span> TV2</td><td>Indexing</td><td>Query processing</td><td>F3, F4</td><td>Sinh dữ liệu lớn, script benchmark dùng chung</td></tr>
+<tr><td><span class="dot d3" style="display:inline-block"></span> TV3</td><td>Transaction</td><td>(không bắt buộc)</td><td>F5, F6, F7</td><td>Tài liệu API (Postman), chương Application</td></tr>
+<tr><td><span class="dot d4" style="display:inline-block"></span> TV4</td><td>Concurrency control</td><td>(không bắt buộc)</td><td>F8, F9</td><td>Hoàn thiện giao diện, slide thuyết trình, công cụ load test</td></tr>
+</table></div>
+
+<h2>Cấu trúc repo</h2>
+<pre><code>BTL/
+├─ docker-compose.yml        Oracle 23ai Free + MongoDB 7 (replica set)
+├─ database/
+│  ├─ oracle/                DDL, ràng buộc, seed (01_schema.sql …)
+│  ├─ mongo/                 khởi tạo replica set, validator, index
+│  └─ seed/                  script Node sinh dữ liệu (Faker)
+├─ backend/                  Express MVC: routes/ controllers/ services/ repositories/
+├─ frontend/                 React + Vite
+├─ topics/
+│  ├─ 01-storage/            TV1   ┐ mỗi thư mục gồm:
+│  ├─ 02-indexing/           TV2   │  README.md (bản nháp chương báo cáo)
+│  ├─ 03-transaction/        TV3   │  oracle/*.sql  mongo/*.js
+│  ├─ 04-concurrency/        TV4   │  results/ (csv, ảnh chụp)
+│  ├─ 05-query-processing/   TV2   │
+│  └─ 06-backup-recovery/    TV1   ┘
+└─ docs/                     báo cáo, biên bản họp, slide</code></pre>
+
+<h3>Mẫu chung cho mỗi demo topic</h3>
+<p>Mỗi topic đều viết theo đúng 7 mục dưới đây để báo cáo đồng bộ và người chấm dễ đối chiếu:</p>
+<ol>
+<li><b>Lý thuyết:</b> khái niệm chung, sau đó cơ chế trong Oracle và cơ chế trong MongoDB.</li>
+<li><b>Môi trường:</b> cấu hình máy, phiên bản DBMS, kích thước dữ liệu.</li>
+<li><b>Kịch bản:</b> gắn với một tình huống thật của BKMart.</li>
+<li><b>Thực hiện trên Oracle:</b> script và ảnh chụp kết quả.</li>
+<li><b>Thực hiện trên MongoDB:</b> script và ảnh chụp kết quả.</li>
+<li><b>Bảng so sánh</b> có số đo cụ thể.</li>
+<li><b>Kết luận</b>: trong bối cảnh BKMart nên chọn DBMS nào, vì sao.</li>
+</ol>
+
+<h3>Quy ước làm việc</h3>
+<ul>
+<li>Mỗi người làm trên nhánh riêng (<code>tv2/indexing</code>, <code>tv3/checkout</code>…), merge vào <code>main</code> qua Pull Request, có ít nhất 1 người review. Lịch sử commit là bằng chứng đóng góp.</li>
+<li>Không chỉnh schema chung một mình. Muốn thêm bảng hoặc cột thì tạo file migration mới (<code>database/oracle/1x_*.sql</code>) và báo nhóm.</li>
+<li>Câu SQL luôn dùng bind variable (<code>:id</code>), không cộng chuỗi. Trong Mongo không truyền thẳng object từ request vào filter.</li>
+<li>Đo hiệu năng: chạy mỗi phép thử ít nhất 5 lần, bỏ lần đầu (cache lạnh), lấy trung bình. Luôn ghi lại kích thước dữ liệu đã dùng.</li>
+<li>Họp mỗi tuần 1 lần và ghi biên bản vào <code>docs/meeting-minutes/YYYY-MM-DD.md</code>.</li>
+</ul>
+
+<h2>Timeline</h2>
+<div class="tbl"><table>
+<tr><th>Tuần</th><th>Mốc</th><th>Kết quả cần có</th></tr>
+<tr><td>43</td><td>Khởi động</td><td>Dự án nền chạy được (Docker, backend, frontend, đăng nhập); ERD và schema đã chốt; biên bản họp #1</td></tr>
+<tr><td>44</td><td>Lý thuyết + demo DBMS thứ nhất</td><td>Mỗi người có bản nháp lý thuyết và script chạy được trên Oracle; khung API cho các chức năng của mình</td></tr>
+<tr><td>45</td><td>Demo DBMS thứ hai + code app</td><td>Script MongoDB, bảng số đo; chức năng chạy được ở backend</td></tr>
+<tr><td>46</td><td>Tích hợp</td><td>Giao diện hoàn chỉnh, đưa topic vào app, test chéo lẫn nhau; biên bản họp #2–3</td></tr>
+<tr><td>47</td><td>Đóng gói</td><td>Báo cáo PDF, slide, video demo dự phòng, file zip</td></tr>
+</table></div>
+</section>
+
+<!-- ============ TV1 ============ -->
+<section class="panel" role="tabpanel" id="p-tv1" aria-labelledby="t-tv1" hidden>
+<div class="member-head">
+  <span class="eyebrow" style="color:var(--tv1)">Thành viên 1 · Nhóm trưởng</span>
+  <h2 style="margin:0;padding:0">Data storage &amp; management + Backup &amp; recovery</h2>
+  <span class="role">Phụ trách hạ tầng và dữ liệu nền. Mọi người khác đều build trên phần này, nên phải xong sớm nhất (tuần 43).</span>
+  <div class="chips"><span class="chip on">Topic chính: Storage</span><span class="chip on">Bonus: Backup &amp; recovery</span><span class="chip">App: F1, F2</span><span class="chip">Dự án nền</span><span class="chip">Ghép báo cáo</span></div>
+</div>
+
+<h3>A. Dự án nền (làm trước tiên)</h3>
+<ol class="steps">
+<li><b>docker-compose:</b> container <code>gvenzl/oracle-free</code> (tạo sẵn user ứng dụng) và <code>mongo:7</code> chạy với <code>--replSet rs0</code>, có healthcheck và volume để không mất dữ liệu.</li>
+<li><b>ERD và schema Oracle:</b> các bảng USERS, SHOPS, CATEGORIES, PRODUCTS, ORDERS, ORDER_ITEMS, PAYMENTS, VOUCHERS, FLASH_SALES. Có đủ PK, FK, CHECK (ví dụ <code>stock &gt;= 0</code>, <code>status IN (...)</code>), cột <code>IDENTITY</code>.</li>
+<li><b>Schema Mongo:</b> các collection <code>product_details</code>, <code>reviews</code>, <code>carts</code>, <code>activity_logs</code>, có <code>$jsonSchema</code> validator. Liên kết sang Oracle bằng trường <code>productId</code>.</li>
+<li><b>Seed:</b> script Node sinh khoảng 50 shop, 2.000 sản phẩm, 5.000 đơn hàng và review để chạy app. Dữ liệu lớn hơn cho benchmark do TV2 phụ trách.</li>
+<li><b>Backend nền:</b> pool kết nối Oracle và Mongo, middleware xử lý lỗi, JWT auth (đăng ký/đăng nhập), phân quyền theo vai trò, viết 1 module mẫu hoàn chỉnh để người khác làm theo.</li>
+<li><b>Frontend nền:</b> layout kiểu sàn TMĐT (header có ô tìm kiếm, icon giỏ hàng, menu tài khoản), router, API client, trang đăng nhập.</li>
+</ol>
+
+<h3>B. Topic Data storage &amp; management</h3>
+<div class="grid2">
+<div><h4>Oracle cần trình bày</h4><ul>
+<li>Cấu trúc logic: tablespace → segment → extent → block; cấu trúc vật lý: datafile, redo log, control file</li>
+<li>Định dạng row, PCTFREE, row chaining và row migration</li>
+<li>Kiểu bảng: heap table, IOT, partitioning (bảng <code>ORDERS</code> theo tháng)</li>
+<li>Kiểu dữ liệu JSON và LOB trong 23ai, Basic/Advanced compression</li></ul></div>
+<div><h4>MongoDB cần trình bày</h4><ul>
+<li>Storage engine WiredTiger, BSON, cấu trúc database → collection → document</li>
+<li>Nén: snappy (mặc định), zstd, zlib; cache của WiredTiger</li>
+<li>Giới hạn 16MB/document; embedding và referencing</li>
+<li>Schema validation, capped collection, time-series collection</li></ul></div>
+</div>
+<h4>Thí nghiệm gợi ý</h4>
+<ol class="steps">
+<li><b>Dữ liệu thuộc tính biến đổi:</b> áo có size/màu, laptop có CPU/RAM. Lưu ở Oracle theo 3 cách (EAV, cột <code>JSON</code>, bảng riêng cho từng ngành) và ở Mongo bằng document. So số bảng, độ dài câu truy vấn và thời gian khi lọc theo thuộc tính.</li>
+<li><b>Dung lượng lưu trữ:</b> cùng 100k–1M sản phẩm, đo kích thước thực tế:
+<pre><code>-- Oracle
+SELECT segment_name, ROUND(bytes/1024/1024,1) mb
+FROM user_segments WHERE segment_name IN ('PRODUCTS','PRODUCT_ATTR_JSON');
+// MongoDB
+db.product_details.stats().storageSize / 1024 / 1024</code></pre></li>
+<li><b>Ảnh hưởng của nén:</b> tạo collection với <code>{ storageEngine: { wiredTiger: { configString: "block_compressor=zstd" } } }</code>, so với snappy. Bên Oracle so <code>COMPRESS</code> và <code>NOCOMPRESS</code> (nếu bản Free hỗ trợ, nếu không thì ghi rõ giới hạn).</li>
+<li><b>Embedding và referencing:</b> review nhúng trong sản phẩm hay để collection riêng? Chứng minh bằng số liệu khi một sản phẩm có 10.000 review (document phình to, tiến gần giới hạn 16MB).</li>
+<li><b>Partitioning:</b> query đơn hàng theo 1 tháng, chụp plan có <code>PARTITION RANGE SINGLE</code> để thấy partition pruning.</li>
+</ol>
+
+<h3>C. Bonus: Backup &amp; recovery</h3>
+<div class="grid2">
+<div><h4>Oracle</h4><ul>
+<li>Bật ARCHIVELOG; backup và restore bằng RMAN</li>
+<li>Export/import logic với Data Pump (<code>expdp</code>/<code>impdp</code>)</li>
+<li>Flashback Query (<code>AS OF TIMESTAMP</code>), Flashback Table, Flashback Drop (recycle bin)</li></ul></div>
+<div><h4>MongoDB</h4><ul>
+<li><code>mongodump</code> / <code>mongorestore</code> (có <code>--gzip</code>, <code>--archive</code>)</li>
+<li>Oplog và point-in-time recovery bằng <code>--oplogReplay</code></li>
+<li>Replica set dùng cho high availability (nhấn mạnh: replica set không thay được backup)</li></ul></div>
+</div>
+<p><b>Kịch bản demo:</b> admin lỡ tay xóa toàn bộ đơn hàng tháng 10, cần khôi phục về thời điểm ngay trước khi xóa. Làm trên cả 2 DBMS, đo thời gian backup/restore và dung lượng file backup. Để đưa vào app (lấy bonus): tạo trang admin có nút "Tạo bản sao lưu" (gọi script dump) và hiển thị lịch sử các lần backup.</p>
+
+<h3>D. Chức năng F1, F2</h3>
+<ul>
+<li><b>F1:</b> phần thông tin cốt lõi (giá, tồn kho) ghi vào Oracle, phần thuộc tính linh hoạt ghi vào Mongo. Lưu ý phải xử lý trường hợp ghi Oracle thành công nhưng ghi Mongo thất bại (rollback bù trừ hoặc đánh dấu để xử lý lại). Đây cũng là ví dụ hay cho phần kết luận về polyglot.</li>
+<li><b>F2:</b> CRUD danh mục dạng cây (<code>parent_id</code>, truy vấn <code>CONNECT BY</code> hoặc recursive CTE); admin khóa/mở shop.</li>
+</ul>
+
+<div class="note warn"><strong>Lưu ý:</strong> Oracle Free giới hạn 2 CPU, 2GB RAM và 12GB dữ liệu. Khi so dung lượng, đừng sinh quá nhiều dữ liệu, và nhớ ghi giới hạn này vào phần môi trường thử nghiệm. Flashback Database cần có Fast Recovery Area; thử sớm để biết bản Free làm được đến đâu.</div>
+
+<h3>Đầu ra phải nộp</h3>
+<ul class="out">
+<li><code>docker-compose.yml</code>, <code>README.md</code> ở thư mục gốc: một lệnh khởi động được toàn bộ hệ thống</li>
+<li><code>database/</code>: DDL, validator, seed; ERD dạng ảnh, đặt ở <code>docs/erd.png</code></li>
+<li>Backend và frontend nền có đăng nhập và module mẫu</li>
+<li><code>topics/01-storage/</code>: README (bản nháp chương báo cáo), script, ít nhất 4 bảng số đo kèm ảnh chụp</li>
+<li><code>topics/06-backup-recovery/</code>: script backup/restore cho cả 2 DBMS, video ngắn demo khôi phục</li>
+<li>Chức năng F1, F2 chạy đầy đủ cả giao diện lẫn API</li>
+<li>Chương Introduction, Conclusion và Teamwork; các biên bản họp; file báo cáo cuối và file zip</li>
+</ul>
+</section>
+
+<!-- ============ TV2 ============ -->
+<section class="panel" role="tabpanel" id="p-tv2" aria-labelledby="t-tv2" hidden>
+<div class="member-head">
+  <span class="eyebrow" style="color:var(--tv2)">Thành viên 2</span>
+  <h2 style="margin:0;padding:0">Indexing + Query processing</h2>
+  <span class="role">Phụ trách mọi thứ liên quan đến tốc độ truy vấn: tìm kiếm sản phẩm, trang chi tiết, công cụ đo hiệu năng.</span>
+  <div class="chips"><span class="chip on">Topic chính: Indexing</span><span class="chip on">Bonus: Query processing</span><span class="chip">App: F3, F4</span><span class="chip">Sinh dữ liệu lớn</span></div>
+</div>
+
+<h3>Đầu vào nhận từ TV1</h3>
+<p>Schema Oracle và Mongo, script seed cơ bản, backend nền đã chạy được.</p>
+
+<h3>A. Việc chung: dữ liệu lớn và công cụ benchmark</h3>
+<ol class="steps">
+<li>Viết <code>database/seed/big.js</code> sinh 500k–1M sản phẩm và 1–2M đơn hàng, ghi theo lô (<code>executeMany</code> cho Oracle, <code>insertMany</code> với <code>ordered:false</code> cho Mongo). Phân phối dữ liệu phải giống thật: vài danh mục rất đông, giá phân phối lệch.</li>
+<li>Viết <code>topics/_bench/bench.js</code>: chạy 1 câu truy vấn N lần, bỏ lần đầu, in ra trung bình, p95 và lưu file CSV. TV3 và TV4 dùng lại công cụ này.</li>
+</ol>
+
+<h3>B. Topic Indexing</h3>
+<div class="grid2">
+<div><h4>Oracle</h4><ul>
+<li>B-tree: unique, composite (thứ tự cột quan trọng), index-only scan</li>
+<li>Bitmap index cho cột ít giá trị (<code>status</code>), và vì sao không nên dùng cho bảng ghi nhiều (OLTP)</li>
+<li>Function-based index: <code>UPPER(name)</code></li>
+<li>Oracle Text (<code>CONTAINS</code>) cho tìm kiếm toàn văn; invisible index để thử nghiệm an toàn</li></ul></div>
+<div><h4>MongoDB</h4><ul>
+<li>Single field, compound index và quy tắc <b>ESR</b> (Equality → Sort → Range)</li>
+<li>Multikey index cho mảng <code>tags</code>, text index, wildcard index cho <code>attributes.$**</code></li>
+<li>Partial index, TTL index (giỏ hàng tự hết hạn), hashed index</li>
+<li>Covered query (chỉ cần đọc index), <code>hint()</code></li></ul></div>
+</div>
+<h4>Thí nghiệm bắt buộc</h4>
+<p>Chọn 5 câu truy vấn thật của BKMart. Với mỗi câu, ghi lại số liệu <b>trước và sau khi tạo index</b>:</p>
+<div class="tbl"><table>
+<tr><th>Câu truy vấn</th><th>Index</th><th>Thời gian (ms)</th><th>Rows / docs examined</th><th>Kiểu plan</th><th>Dung lượng index</th></tr>
+<tr><td>Q1 tìm theo tên</td><td>không có / có</td><td>…</td><td>…</td><td>FULL SCAN → RANGE SCAN · COLLSCAN → IXSCAN</td><td>…</td></tr>
+<tr><td>Q2 danh mục + khoảng giá + sắp xếp</td><td>composite / ESR</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+</table></div>
+<pre><code>-- Oracle
+EXPLAIN PLAN FOR SELECT * FROM products WHERE category_id = :c AND price BETWEEN :a AND :b;
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+-- số liệu thực tế: /*+ GATHER_PLAN_STATISTICS */ rồi DBMS_XPLAN.DISPLAY_CURSOR(format=>'ALLSTATS LAST')
+
+// MongoDB
+db.products.find({ categoryId: 5, price: { $gte: 100000, $lte: 500000 } })
+  .sort({ sold: -1 }).explain("executionStats")
+// cần xem: totalKeysExamined, totalDocsExamined, executionTimeMillis, stage</code></pre>
+<p>Thêm 1 thí nghiệm về <b>chi phí ghi</b>: insert 100k dòng khi bảng có 0, 3 và 6 index, để chứng minh index có cái giá phải trả.</p>
+
+<h3>C. Bonus: Query processing</h3>
+<ul>
+<li>Oracle: các bước parse → optimize (CBO) → execute; thu thập thống kê bằng <code>DBMS_STATS</code>; các phép join (nested loops, hash, sort-merge); hint; cảnh báo khi thống kê bị cũ.</li>
+<li>Mongo: query planner, plan cache, aggregation pipeline và các tối ưu của nó (đưa <code>$match</code> lên đầu), <code>$lookup</code>.</li>
+<li>So sánh câu "đơn hàng kèm sản phẩm kèm shop" làm theo 3 cách: JOIN trong Oracle, <code>$lookup</code> trong Mongo, và Mongo với dữ liệu đã nhúng sẵn.</li>
+</ul>
+
+<h3>D. Chức năng F3, F4</h3>
+<ul>
+<li><b>F3:</b> lọc kết hợp nhiều điều kiện, sắp xếp (mới nhất, bán chạy, giá), phân trang bằng <code>OFFSET … FETCH</code>. Phải dùng đúng index đã thiết kế ở phần topic. Đây là bằng chứng "đưa topic vào ứng dụng".</li>
+<li><b>F4:</b> thông tin sản phẩm lấy từ Oracle, chi tiết và review lấy từ Mongo; thống kê sao bằng <code>$group</code>; chỉ người đã mua sản phẩm mới được đánh giá (kiểm tra bảng ORDER_ITEMS).</li>
+</ul>
+<div class="note warn"><strong>Lưu ý:</strong> nhớ chạy <code>DBMS_STATS.GATHER_TABLE_STATS</code> sau khi seed, nếu không CBO sẽ chọn plan sai và kết quả so sánh bị lệch. Đo cả lúc cache nóng lẫn cache lạnh, và ghi rõ đang đo ở trạng thái nào.</div>
+
+<h3>Đầu ra phải nộp</h3>
+<ul class="out">
+<li><code>database/seed/big.js</code> và <code>topics/_bench/bench.js</code> kèm hướng dẫn chạy</li>
+<li><code>topics/02-indexing/</code>: README, <code>oracle/*.sql</code>, <code>mongo/*.js</code>, <code>results/*.csv</code>, ảnh chụp plan trước và sau</li>
+<li><code>topics/05-query-processing/</code>: so sánh 3 cách join, bảng số đo</li>
+<li>Chức năng F3, F4 (API và giao diện), có ghi rõ câu truy vấn nào dùng index nào</li>
+<li>Kết luận: loại tìm kiếm nào của BKMart nên chạy trên DBMS nào</li>
+</ul>
+</section>
+
+<!-- ============ TV3 ============ -->
+<section class="panel" role="tabpanel" id="p-tv3" aria-labelledby="t-tv3" hidden>
+<div class="member-head">
+  <span class="eyebrow" style="color:var(--tv3)">Thành viên 3</span>
+  <h2 style="margin:0;padding:0">Transaction</h2>
+  <span class="role">Phụ trách luồng mua hàng, phần quan trọng nhất của một sàn TMĐT: giỏ hàng → đặt hàng → theo dõi và hủy đơn.</span>
+  <div class="chips"><span class="chip on">Topic chính: Transaction</span><span class="chip">App: F5, F6, F7</span><span class="chip">Tài liệu API</span><span class="chip">Chương Application</span></div>
+</div>
+
+<h3>Đầu vào nhận từ TV1</h3>
+<p>Các bảng ORDERS, ORDER_ITEMS, PAYMENTS, VOUCHERS, PRODUCTS; collection <code>carts</code>; module mẫu ở backend; Mongo đã chạy dạng replica set.</p>
+
+<h3>A. Topic Transaction</h3>
+<div class="grid2">
+<div><h4>Oracle</h4><ul>
+<li>ACID; transaction bắt đầu ngầm định, kết thúc bằng COMMIT hoặc ROLLBACK; SAVEPOINT</li>
+<li>Undo (để rollback và đọc nhất quán) và redo (để đảm bảo durability)</li>
+<li>Statement-level rollback; DDL tự động commit (một bẫy hay gặp)</li>
+<li>Autonomous transaction: ghi log lỗi mà không bị rollback theo transaction chính</li></ul></div>
+<div><h4>MongoDB</h4><ul>
+<li>Thao tác trên 1 document luôn nguyên tử, nên thiết kế nhúng thường giúp không cần transaction</li>
+<li>Multi-document transaction (yêu cầu replica set): <code>session.withTransaction()</code></li>
+<li>writeConcern (<code>majority</code>), readConcern (<code>snapshot</code>), tự động retry khi gặp <code>TransientTransactionError</code></li>
+<li>Giới hạn: mặc định timeout 60 giây, tốn chi phí hiệu năng</li></ul></div>
+</div>
+<h4>Thí nghiệm bắt buộc</h4>
+<ol class="steps">
+<li><b>Checkout nguyên tử:</b> các bước tạo ORDER → tạo ORDER_ITEMS → trừ <code>stock</code> → ghi PAYMENT → đánh dấu voucher đã dùng. Cố tình gây lỗi ở bước 3 (ví dụ hết hàng, vi phạm CHECK <code>stock &gt;= 0</code>). Chụp dữ liệu trước và sau để chứng minh không còn bản ghi rác. Làm tương tự với Mongo bằng <code>withTransaction</code>.</li>
+<li><b>Trường hợp không dùng transaction:</b> chạy lại cùng kịch bản lỗi nhưng không có transaction, chụp lại cảnh đơn hàng đã tạo mà kho chưa trừ. Đây là phần thuyết phục người chấm nhất.</li>
+<li><b>SAVEPOINT:</b> áp voucher thất bại thì chỉ rollback về savepoint, vẫn đặt được đơn mà không có giảm giá.</li>
+<li><b>Durability:</b> commit xong thì <code>docker kill</code> container, khởi động lại và kiểm tra dữ liệu vẫn còn. Với Mongo, so <code>w:1</code> và <code>w:"majority"</code>.</li>
+<li><b>Hiệu năng:</b> 1.000 lần checkout khi có và không có transaction (dùng <code>bench.js</code> của TV2), so thêm cách nhúng order_items vào document order.</li>
+</ol>
+<pre><code>// Mẫu Mongo
+const session = client.startSession();
+await session.withTransaction(async () => {
+  await orders.insertOne(order, { session });
+  const r = await stock.updateOne(
+    { productId, qty: { $gte: q } }, { $inc: { qty: -q } }, { session });
+  if (r.modifiedCount === 0) throw new Error("OUT_OF_STOCK");   // → abort
+}, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });</code></pre>
+
+<h3>B. Chức năng F5, F6, F7</h3>
+<ul>
+<li><b>F5 giỏ hàng (Mongo):</b> mỗi người dùng có 1 document, mảng <code>items</code> gom theo shop; dùng <code>$push</code>, <code>$pull</code>, <code>$set</code> với <code>arrayFilters</code>.</li>
+<li><b>F6 checkout (Oracle):</b> viết bằng PL/SQL procedure <code>sp_place_order</code> hoặc ở tầng service, nhưng phải dùng chung 1 connection và gọi commit/rollback rõ ràng. Một giỏ có hàng từ nhiều shop thì tách thành nhiều đơn, giống Shopee. Checkout thành công thì xóa giỏ. Lưu ý đây là thao tác ghi trên 2 DB khác nhau: phải nêu cách xử lý khi một bên thất bại.</li>
+<li><b>F7:</b> lọc lịch sử đơn theo trạng thái và thời gian; chỉ được hủy đơn khi trạng thái là PENDING, và việc hoàn kho cũng phải nằm trong transaction.</li>
+</ul>
+<div class="note danger"><strong>Bẫy thường gặp:</strong> driver <code>oracledb</code> mặc định <code>autoCommit = false</code>, nhưng nếu ai đó bật lên <code>true</code> thì mỗi câu lệnh tự commit và transaction mất tác dụng. Luôn lấy connection từ pool, dùng chung cho cả transaction, và gọi <code>release()</code> trong khối <code>finally</code>.</div>
+
+<h3>Đầu ra phải nộp</h3>
+<ul class="out">
+<li><code>topics/03-transaction/</code>: README, script cho từng kịch bản, ảnh chụp trước và sau, bảng hiệu năng</li>
+<li>Chức năng F5, F6, F7 hoàn chỉnh; bộ Postman collection cho toàn bộ API (<code>docs/api/</code>)</li>
+<li>Chương Application trong báo cáo: sơ đồ kiến trúc, sơ đồ luồng checkout, ảnh màn hình</li>
+<li>Kết luận: dữ liệu đơn hàng nên đặt ở Oracle hay Mongo, và lý do</li>
+</ul>
+</section>
+
+<!-- ============ TV4 ============ -->
+<section class="panel" role="tabpanel" id="p-tv4" aria-labelledby="t-tv4" hidden>
+<div class="member-head">
+  <span class="eyebrow" style="color:var(--tv4)">Thành viên 4</span>
+  <h2 style="margin:0;padding:0">Concurrency control</h2>
+  <span class="role">Phụ trách tình huống nhiều người cùng thao tác một lúc (flash sale 0 giờ) và trang thống kê.</span>
+  <div class="chips"><span class="chip on">Topic chính: Concurrency control</span><span class="chip">App: F8, F9</span><span class="chip">Giao diện</span><span class="chip">Slide</span></div>
+</div>
+
+<h3>Đầu vào nhận từ TV1 và TV3</h3>
+<p>Bảng FLASH_SALES, PRODUCTS; luồng đặt hàng của TV3 (flash sale là một biến thể của checkout); công cụ <code>bench.js</code> của TV2.</p>
+
+<h3>A. Topic Concurrency control</h3>
+<div class="grid2">
+<div><h4>Oracle</h4><ul>
+<li>Các hiện tượng: lost update, dirty read, non-repeatable read, phantom</li>
+<li>MVCC dựa trên undo: người đọc không chặn người ghi; đọc nhất quán theo SCN</li>
+<li>Isolation level: READ COMMITTED (mặc định), SERIALIZABLE (lỗi ORA-08177), READ ONLY</li>
+<li>Khóa cấp dòng, <code>SELECT … FOR UPDATE [NOWAIT | WAIT n | SKIP LOCKED]</code>; phát hiện deadlock (ORA-00060)</li></ul></div>
+<div><h4>MongoDB</h4><ul>
+<li>WiredTiger kiểm soát đồng thời ở cấp document, theo kiểu lạc quan (optimistic)</li>
+<li>Update nguyên tử có điều kiện: <code>findOneAndUpdate({qty:{$gte:1}}, {$inc:{qty:-1}})</code></li>
+<li>Snapshot isolation trong transaction; write conflict dẫn đến <code>TransientTransactionError</code></li>
+<li>Optimistic locking bằng trường <code>version</code></li></ul></div>
+</div>
+<h4>Thí nghiệm bắt buộc</h4>
+<ol class="steps">
+<li><b>Flash sale oversell:</b> 1 sản phẩm còn 10 suất, 200 request đồng thời. Chạy 4 cách và lập bảng số đơn thành công, số tồn kho cuối, thời gian và throughput:
+  <div class="tbl"><table>
+  <tr><th>Cách</th><th>Oracle</th><th>MongoDB</th></tr>
+  <tr><td>Không kiểm soát (đọc rồi mới ghi)</td><td>bị oversell</td><td>bị oversell</td></tr>
+  <tr><td>Update nguyên tử có điều kiện</td><td><code>UPDATE … SET stock=stock-1 WHERE id=:id AND stock&gt;0</code></td><td><code>updateOne({qty:{$gt:0}}, {$inc:…})</code></td></tr>
+  <tr><td>Pessimistic locking</td><td><code>SELECT … FOR UPDATE</code></td><td>(không có tương đương trực tiếp, giải thích lý do)</td></tr>
+  <tr><td>Optimistic locking (version) / transaction</td><td>SERIALIZABLE + retry</td><td>transaction + retry</td></tr>
+  </table></div></li>
+<li><b>Demo 2 session:</b> mở 2 cửa sổ SQL*Plus hoặc SQL Developer chạy xen kẽ từng bước để minh họa lost update, non-repeatable read ở READ COMMITTED và việc nó không xảy ra ở SERIALIZABLE. Có thêm demo người đọc không bị người ghi chặn.</li>
+<li><b>Deadlock:</b> 2 đơn hàng cùng mua sản phẩm A và B nhưng khóa theo thứ tự ngược nhau. Chụp lỗi ORA-00060 và nêu cách khắc phục (luôn khóa theo thứ tự <code>product_id</code> tăng dần).</li>
+<li><b>Mongo write conflict:</b> 2 transaction cùng sửa 1 document, chụp lỗi và cách retry.</li>
+</ol>
+<p>Công cụ gợi ý: tự viết script Node dùng <code>Promise.all</code> với 200 request (đơn giản nhất), hoặc dùng k6 / autocannon gọi thẳng vào API flash sale.</p>
+
+<h3>B. Chức năng F8, F9</h3>
+<ul>
+<li><b>F8 flash sale:</b> admin tạo đợt sale (giá sale, số suất, giờ bắt đầu và kết thúc). Trang mua có đồng hồ đếm ngược và hiển thị số suất còn lại. API mua dùng cách tốt nhất đã chứng minh ở phần thí nghiệm. Mỗi người chỉ được mua 1 suất (unique constraint).</li>
+<li><b>F9 dashboard:</b> doanh thu theo tháng (<code>GROUP BY TRUNC(created_at,'MM')</code>), top 10 sản phẩm có lượng bán lớn hơn trung bình (subquery), khách chưa từng mua (<code>NOT EXISTS</code>), doanh thu theo shop (join). Vẽ biểu đồ bằng Recharts hoặc Chart.js.</li>
+</ul>
+<h3>C. Việc chung</h3>
+<ul><li>Hoàn thiện giao diện toàn app: thống nhất màu sắc, trạng thái loading/rỗng/lỗi, validate form, hiển thị tốt trên điện thoại.</li><li>Làm slide thuyết trình theo thứ tự các phần của từng người; chuẩn bị video demo dự phòng.</li></ul>
+<div class="note warn"><strong>Lưu ý:</strong> pool kết nối Oracle mặc định chỉ có 4 connection, nên 200 request sẽ phải xếp hàng chờ và kết quả không phản ánh đúng mức độ tranh chấp. Hãy tăng <code>poolMax</code> và ghi rõ cấu hình đã dùng. Chạy mỗi thí nghiệm nhiều lần, vì race condition không phải lần nào cũng xuất hiện.</div>
+
+<h3>Đầu ra phải nộp</h3>
+<ul class="out">
+<li><code>topics/04-concurrency/</code>: README, script load test, kịch bản 2 session, ảnh chụp lỗi ORA-08177, ORA-00060 và write conflict, bảng 4 cách xử lý</li>
+<li>Chức năng F8, F9 hoàn chỉnh, có biểu đồ</li>
+<li>Slide thuyết trình, video demo dự phòng</li>
+<li>Kết luận: tồn kho flash sale nên đặt ở đâu và kiểm soát bằng cơ chế nào</li>
+</ul>
+</section>
+
+<!-- ============ NỘP ============ -->
+<section class="panel" role="tabpanel" id="p-nop" aria-labelledby="t-nop" hidden>
+<h2>Cấu trúc báo cáo (6 chương + References)</h2>
+<p>Rubric trừ điểm nếu báo cáo có hơn 7 hoặc ít hơn 4 chương. Dùng đúng khung sau:</p>
+<div class="tbl"><table>
+<tr><th>Chương</th><th>Nội dung</th><th>Người viết</th></tr>
+<tr><td>1. Introduction</td><td>Bối cảnh, mục tiêu, phạm vi, phân công tóm tắt</td><td>TV1</td></tr>
+<tr><td>2. Application domain &amp; requirements</td><td>Nghiệp vụ BKMart, 9 functional requirement, data requirement, bảng đối chiếu 8 loại query</td><td>TV1 + cả nhóm</td></tr>
+<tr><td>3. DBMS topics</td><td>3.1 Storage, 3.2 Indexing, 3.3 Transaction, 3.4 Concurrency, 3.5 Query processing (bonus), 3.6 Backup &amp; recovery (bonus); mỗi mục theo mẫu 7 phần</td><td>Mỗi người phần của mình</td></tr>
+<tr><td>4. Application</td><td>Kiến trúc, ERD + schema Mongo, công nghệ, ảnh màn hình, các câu truy vấn tiêu biểu, phần topic nào được đưa vào app</td><td>TV3 (mỗi người bổ sung chức năng của mình)</td></tr>
+<tr><td>5. Teamwork</td><td>Bảng % đóng góp, timeline thực tế, link repo, biên bản họp ở phụ lục</td><td>TV1</td></tr>
+<tr><td>6. Conclusion &amp; self-assessment</td><td>Kết luận chọn DBMS (polyglot), tự chấm theo từng tiêu chí rubric, hạn chế, hướng phát triển</td><td>TV1</td></tr>
+<tr><td>References</td><td>Oracle Database Concepts 23ai, MongoDB Manual, giáo trình môn học, bài báo hoặc blog đã tham khảo</td><td>Cả nhóm</td></tr>
+</table></div>
+
+<h3>Mẫu biên bản họp</h3>
+<pre><code># Biên bản họp #1 — 2026-10-20, 20:00–21:00, Google Meet
+Tham dự: TV1, TV2, TV3, TV4 (vắng: —)
+Thư ký: TV1
+## Nội dung
+1. Chốt đề tài BKMart, kiến trúc polyglot Oracle + MongoDB
+2. Chốt 9 chức năng và phân công topic
+## Quyết định
+- …
+## Giao việc
+| Việc | Người | Hạn |
+|------|-------|-----|
+| ERD + schema | TV1 | 2026-10-23 |
+## Lần họp tới: 2026-10-27</code></pre>
+
+<h3>Nội dung file zip</h3>
+<pre><code>L01_NhomX.zip
+├─ report.pdf
+├─ slides.pdf
+├─ source/            (toàn bộ repo, không có node_modules và dữ liệu Docker)
+├─ README.md          cách chạy: docker compose up → seed → npm run dev
+└─ demo-video.txt     link video dự phòng</code></pre>
+
+<h3>Checklist trước khi nộp</h3>
+<ul class="out">
+<li>Clone repo về một máy khác và chạy theo README, phải lên được ngay từ đầu</li>
+<li>Đủ 9 chức năng và đủ 8 loại query, đánh dấu từng mục trong bảng đối chiếu</li>
+<li>Mỗi topic có demo trên cả 2 DBMS, có bảng số đo và có kết luận</li>
+<li>Báo cáo có 6 chương, có References, có trích dẫn trong nội dung</li>
+<li>Có ít nhất 2 biên bản họp, bảng % đóng góp được cả nhóm đồng ý</li>
+<li>Mỗi người đã tập trình bày phần mình và trả lời được câu hỏi về code mình viết</li>
+<li>Bật sẵn container trước giờ thuyết trình (Oracle khởi động mất 1–2 phút); có video dự phòng</li>
+</ul>
+</section>
+
+<footer>BKMart · BTL Hệ Quản trị CSDL HK261 · Cập nhật tuần 43 (19/10/2026)</footer>
+</div>
+
+<script>
+(function(){
+  const tabs=[...document.querySelectorAll('nav.tabs button')];
+  function show(id){
+    tabs.forEach(b=>{const on=b.dataset.tab===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;
+      document.getElementById('p-'+b.dataset.tab).hidden=!on;});
+    try{localStorage.setItem('bkmart-tab',id)}catch(e){}
+  }
+  tabs.forEach((b,i)=>{
+    b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:0})});
+    b.addEventListener('keydown',e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];n.focus();show(n.dataset.tab);}
+    });
+  });
+  let start=(location.hash||'').slice(1);
+  if(!tabs.some(b=>b.dataset.tab===start)){try{start=localStorage.getItem('bkmart-tab')||'de'}catch(e){start='de'}}
+  if(!tabs.some(b=>b.dataset.tab===start))start='de';
+  show(start);
+})();
+</script>

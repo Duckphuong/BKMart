@@ -1,0 +1,49 @@
+# BKMart — hạ tầng CSDL cho BTL Hệ QT CSDL HK261
+# Khởi động:  docker compose up -d     (lần đầu Oracle mất ~2-5 phút để khởi tạo)
+# Kiểm tra:   docker compose ps         (cả 2 service phải "healthy")
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23
+    container_name: bkmart-oracle
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:-BkSys#2026}   # mật khẩu SYS/SYSTEM
+      APP_USER: ${ORACLE_USER:-bkmart}                      # schema của ứng dụng
+      APP_USER_PASSWORD: ${ORACLE_PASSWORD:-bkmart123}
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./database/oracle:/opt/bkmart/oracle:ro              # để chạy script bên trong container
+      - ./backups/oracle:/opt/bkmart/backups                 # nơi chứa bản backup (topic 06)
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  mongo:
+    image: mongo:7.0
+    container_name: bkmart-mongo
+    # Replica set 1 node: BẮT BUỘC để dùng multi-document transaction (topic 03, 04)
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./database/mongo:/opt/bkmart/mongo:ro
+      - ./backups/mongo:/opt/bkmart/backups
+    healthcheck:
+      # Lần đầu chạy: tự khởi tạo replica set; các lần sau: chỉ kiểm tra trạng thái
+      test: >
+        mongosh --quiet --eval
+        "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok }"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  oracle-data:
+  mongo-data:
