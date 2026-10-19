@@ -1,0 +1,17 @@
+.dash { display: flex; min-height: 100vh; }
+.dash-side { width: 230px; flex: none; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
+.dash-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; color: var(--brand); padding: 0 8px 8px; }
+.dash-title { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); padding: 8px 8px 4px; font-weight: 600; }
+.dash-side nav { display: flex; flex-direction: column; gap: 2px; }
+.dash-side nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius); color: var(--text); }
+.dash-side nav a:hover { background: var(--bg); }
+.dash-side nav a.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.dash-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dash-top { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.dash-main { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 800px) {
+  .dash { flex-direction: column; }
+  .dash-side { width: auto; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: 0; border-bottom: 1px solid var(--border); }
+  .dash-title { display: none; }
+  .dash-side nav { flex-direction: row; flex-wrap: wrap; }
+}

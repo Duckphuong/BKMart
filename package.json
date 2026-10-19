@@ -1,0 +1,21 @@
+{
+  "name": "bkmart",
+  "private": true,
+  "description": "BKMart - BTL Hệ QT CSDL HK261 (Oracle + MongoDB)",
+  "workspaces": [
+    "database/seed",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:schema": "npm run schema -w database/seed",
+    "db:seed": "npm run seed -w database/seed",
+    "db:reset": "npm run db:schema && npm run db:seed",
+    "dev:backend": "npm run dev -w backend",
+    "smoke": "npm run smoke -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "topic": "node topics/_tools/run-topic.mjs"
+  }
+}

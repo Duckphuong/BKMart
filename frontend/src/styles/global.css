@@ -1,0 +1,95 @@
+/* =====================================================================
+   BKMart — style dùng chung. Mọi màu/khoảng cách lấy từ token, KHÔNG viết mã màu trực tiếp.
+   Class tiện ích: .container .card .btn .btn-primary .btn-outline .input .grid-products ...
+   ===================================================================== */
+:root {
+  --brand: #0b5cc7;
+  --brand-dark: #08479c;
+  --brand-soft: #e8f1fd;
+  --accent: #f0552d;          /* giá, giảm giá, flash sale */
+  --accent-soft: #fdece7;
+  --success: #138a52;
+  --success-soft: #e3f5ec;
+  --warning: #b86e00;
+  --warning-soft: #fdf3e1;
+  --danger: #c62f2f;
+  --danger-soft: #fbe7e7;
+
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --text: #1d232b;
+  --text-muted: #67717e;
+  --border: #e1e5eb;
+
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 1px 3px rgba(20, 30, 50, 0.08);
+  --shadow-hover: 0 4px 14px rgba(20, 30, 50, 0.14);
+  --container: 1200px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); font-size: 14px; line-height: 1.5; color: var(--text); background: var(--bg); }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { margin: 0; line-height: 1.3; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+.container { max-width: var(--container); margin: 0 auto; padding: 0 16px; }
+.page { padding-block: 20px 40px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; }
+.card-title { font-size: 16px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.02em; margin-bottom: 12px; }
+.muted { color: var(--text-muted); }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.price { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Nút ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 500; white-space: nowrap; transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--bg); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-accent:hover { filter: brightness(.94); background: var(--accent); }
+.btn-outline { border-color: var(--brand); color: var(--brand); }
+.btn-outline:hover { background: var(--brand-soft); }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: var(--danger-soft); }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+/* ---------- Form ---------- */
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; }
+.input { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); width: 100%; }
+textarea.input { height: auto; padding: 10px 12px; resize: vertical; }
+.input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+.input.invalid { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 12.5px; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- Bảng ---------- */
+.table-wrap { overflow-x: auto; }
+table.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.table th { background: var(--bg); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.table tr:hover td { background: #fafbfc; }
+
+/* ---------- Badge trạng thái ---------- */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg); color: var(--text-muted); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-danger  { background: var(--danger-soft); color: var(--danger); }
+.badge-brand   { background: var(--brand-soft); color: var(--brand); }
+
+/* ---------- Lưới sản phẩm ---------- */
+.grid-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+@media (max-width: 480px) { .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

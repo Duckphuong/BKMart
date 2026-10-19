@@ -6,3 +6,6 @@ backups/
 topics/**/results/*.tmp
 .DS_Store
 Thumbs.db
+
+# cấu hình preview cục bộ của Claude Code
+.claude/

@@ -10,11 +10,14 @@ services:
       ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:-BkSys#2026}   # mật khẩu SYS/SYSTEM
       APP_USER: ${ORACLE_USER:-bkmart}                      # schema của ứng dụng
       APP_USER_PASSWORD: ${ORACLE_PASSWORD:-bkmart123}
+      # SYSTIMESTAMP/SYSDATE theo giờ VN, khớp với giờ mà Node (oracledb) ghi vào cột TIMESTAMP
+      TZ: Asia/Ho_Chi_Minh
     ports:
       - "1521:1521"
     volumes:
       - oracle-data:/opt/oracle/oradata
       - ./database/oracle:/opt/bkmart/oracle:ro              # để chạy script bên trong container
+      - ./topics:/opt/bkmart/topics:ro                       # script thí nghiệm của các topic
       - ./backups/oracle:/opt/bkmart/backups                 # nơi chứa bản backup (topic 06)
     healthcheck:
       test: ["CMD", "healthcheck.sh"]
@@ -33,6 +36,7 @@ services:
     volumes:
       - mongo-data:/data/db
       - ./database/mongo:/opt/bkmart/mongo:ro
+      - ./topics:/opt/bkmart/topics:ro
       - ./backups/mongo:/opt/bkmart/backups
     healthcheck:
       # Lần đầu chạy: tự khởi tạo replica set; các lần sau: chỉ kiểm tra trạng thái

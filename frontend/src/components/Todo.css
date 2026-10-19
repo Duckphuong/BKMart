@@ -1,0 +1,6 @@
+.todo { border: 2px dashed var(--warning); background: var(--warning-soft); border-radius: var(--radius-lg); padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.todo-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.todo-body { color: var(--text); max-width: 80ch; }
+.todo-body ul { margin: 4px 0; padding-left: 20px; }
+.todo-api { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.todo-api code { background: var(--surface); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }

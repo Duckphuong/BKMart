@@ -1,0 +1,31 @@
+.site-header { background: linear-gradient(180deg, var(--brand-dark), var(--brand)); color: #fff; position: sticky; top: 0; z-index: 50; }
+.topbar { display: flex; align-items: center; gap: 14px; height: 34px; font-size: 13px; }
+.topbar a:hover { opacity: .85; }
+.topbar .divider { width: 1px; height: 13px; background: rgba(255, 255, 255, .45); }
+
+.account-menu { position: relative; }
+.account-trigger { display: flex; align-items: center; gap: 6px; background: none; border: 0; color: #fff; cursor: pointer; padding: 4px 0; font-size: 13px; }
+.account-dropdown { display: none; position: absolute; right: 0; top: 100%; min-width: 190px; background: var(--surface); color: var(--text); border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 6px 0; z-index: 60; }
+.account-menu:hover .account-dropdown, .account-menu:focus-within .account-dropdown { display: block; }
+.account-dropdown a, .account-dropdown button { display: block; width: 100%; text-align: left; padding: 8px 14px; background: none; border: 0; cursor: pointer; font-size: 14px; }
+.account-dropdown a:hover, .account-dropdown button:hover { background: var(--bg); color: var(--brand); }
+
+.mainbar { display: flex; align-items: flex-start; gap: 28px; padding-block: 14px 10px; }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; padding-top: 2px; }
+.logo img { border-radius: 9px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); }
+.search { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.search-box { display: flex; background: var(--surface); border-radius: 4px; padding: 3px; }
+.search-box input { flex: 1; min-width: 0; border: 0; outline: none; padding: 0 12px; height: 38px; color: var(--text); }
+.search-box button { width: 64px; border: 0; border-radius: 3px; background: var(--brand); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.search-box button:hover { background: var(--brand-dark); }
+.quick-keywords { display: flex; gap: 14px; font-size: 12.5px; overflow: hidden; white-space: nowrap; opacity: .9; }
+.cart-link { position: relative; padding: 6px 10px; margin-top: 2px; }
+.cart-count { position: absolute; top: 0; right: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--surface); color: var(--brand); font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--brand); }
+
+@media (max-width: 720px) {
+  .mainbar { flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 20px; }
+  .search { order: 3; flex-basis: 100%; }
+  .quick-keywords { display: none; }
+  .cart-link { margin-left: auto; }
+}

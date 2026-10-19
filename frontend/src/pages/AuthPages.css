@@ -1,0 +1,7 @@
+.auth-wrap { min-height: calc(100vh - 260px); display: grid; place-items: center; padding: 32px 16px; background: linear-gradient(180deg, var(--brand-soft), var(--bg)); }
+.auth-card { width: 100%; max-width: 400px; padding: 28px; }
+.auth-card h1 { font-size: 22px; }
+.auth-error { background: var(--danger-soft); color: var(--danger); padding: 8px 12px; border-radius: var(--radius); }
+.auth-switch { text-align: center; }
+.auth-switch a { color: var(--brand); font-weight: 500; }
+.demo-accounts { border-top: 1px dashed var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }

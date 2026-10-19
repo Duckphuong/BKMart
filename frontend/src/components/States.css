@@ -1,0 +1,10 @@
+.state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 16px; text-align: center; color: var(--text-muted); }
+.state:not(.state-empty):not(.state-error) { flex-direction: row; }
+.state-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.state-error .state-title { color: var(--danger); }
+.db-error { font-size: 12px; background: var(--danger-soft); color: var(--danger); padding: 4px 8px; border-radius: 4px; max-width: 100%; overflow-wrap: anywhere; }
+.spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
+.skeleton-card { aspect-ratio: 3 / 4.4; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface) 0%, #eceff3 50%, var(--surface) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .spinner, .skeleton-card { animation: none; } }

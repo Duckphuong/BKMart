@@ -1,0 +1,6 @@
+# Mọi file văn bản dùng LF: script .sh được mount vào container Linux, CRLF sẽ làm bash lỗi
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.dmp binary
+*.gz binary
