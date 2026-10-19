@@ -80,6 +80,23 @@ const schemas = {
     },
   },
 
+  // Lịch sử sao lưu tạo từ trang Admin (topic 06)
+  backup_logs: {
+    bsonType: "object",
+    required: ["type", "status", "startedAt"],
+    properties: {
+      type: { enum: ["oracle-datapump", "mongodump"] },
+      status: { enum: ["RUNNING", "SUCCESS", "FAILED"] },
+      file: { bsonType: "string" },
+      sizeBytes: { bsonType: ["int", "long", "double"] },
+      durationMs: { bsonType: ["int", "long", "double"] },
+      error: { bsonType: "string" },
+      by: { bsonType: "object" },
+      startedAt: { bsonType: "date" },
+      finishedAt: { bsonType: "date" },
+    },
+  },
+
   // Nhật ký hoạt động: ghi nhiều, schema tự do trong meta
   activity_logs: {
     bsonType: "object",

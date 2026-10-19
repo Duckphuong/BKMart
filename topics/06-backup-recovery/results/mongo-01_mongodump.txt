@@ -1,0 +1,27 @@
+# 06-backup-recovery/mongo/01_mongodump.sh — chạy lúc 06:46:08 19/10/2026 (2541 ms)
+
+==== 1.1 mongodump: database bkmart (bo collection thi nghiem exp_*) -> 1 file .archive.gz ====
+Thoi gian mongodump (gzip) : 1259 ms
+File                       : /opt/bkmart/backups/bkmart_20261018_234605Z.archive.gz (348K)
+Ban khong nen (thu muc BSON): 27 ms, 3.0M  -> moi collection = 1 file .bson + .metadata.json (index, validator)
+    activity_logs.bson                     301019 byte
+    activity_logs.metadata.json               521 byte
+    carts.bson                              34519 byte
+    carts.metadata.json                       855 byte
+    prelude.json                               51 byte
+    product_details.bson                  1867992 byte
+    product_details.metadata.json            1149 byte
+    reviews.bson                           829725 byte
+    reviews.metadata.json                    1040 byte
+
+==== 1.2 mongorestore sang database bkmart_restore (doi ten namespace) ====
+Thoi gian mongorestore: 462 ms
+
+==== 1.3 Doi chieu ban goc vs ban khoi phuc ====
+product_details  goc=  2000  khoi_phuc=  2000  index=2  validator=co
+reviews          goc=  3503  khoi_phuc=  3503  index=2  validator=co
+carts            goc=   120  khoi_phuc=   120  index=2  validator=co
+activity_logs    goc=  3044  khoi_phuc=  3044  index=1  validator=co
+(Da xoa database bkmart_restore sau khi kiem tra)
+
+Khoi phuc that su: mongorestore --gzip --archive=/opt/bkmart/backups/bkmart_20261018_234605Z.archive.gz --drop

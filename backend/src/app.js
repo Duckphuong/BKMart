@@ -5,6 +5,9 @@ import { notFound, errorHandler } from "./middlewares/error-handler.js";
 import healthRoutes from "./modules/health/health.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import categoryRoutes from "./modules/categories/categories.routes.js";
+import { shopRoutes, adminShopRoutes } from "./modules/shops/shops.routes.js";
+import sellerProductRoutes from "./modules/seller-products/seller-products.routes.js";
+import adminStorageRoutes from "./modules/admin-storage/admin-storage.routes.js";
 
 export function createApp() {
   const app = express();
@@ -15,7 +18,11 @@ export function createApp() {
   // ---- Đăng ký route của từng module tại đây ----
   app.use("/api/health", healthRoutes);
   app.use("/api/auth", authRoutes);
-  app.use("/api/categories", categoryRoutes);
+  app.use("/api/categories", categoryRoutes);           // + F2 quản trị danh mục (TV1)
+  app.use("/api/shops", shopRoutes);                      // F2 mở shop (TV1)
+  app.use("/api/admin/shops", adminShopRoutes);           // F2 quản lý shop (TV1)
+  app.use("/api/seller/products", sellerProductRoutes);   // F1 sản phẩm của người bán (TV1)
+  app.use("/api/admin/storage", adminStorageRoutes);      // topic 01 + 06 trong app (TV1)
 
   app.use(notFound);
   app.use(errorHandler);

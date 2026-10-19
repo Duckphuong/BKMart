@@ -1,0 +1,54 @@
+# 06-backup-recovery/oracle/01_flashback.sql — chạy lúc 06:37:29 19/10/2026 (13417 ms)
+
+==== 1.1 Truoc su co ====
+
+DON_THANG_NAY	  ORDERS ORDER_ITEMS   PAYMENTS
+------------- ---------- ----------- ----------
+	  793	    5000	7640	   5000
+
+SCN_AN_TOAN THOI_DIEM
+----------- ----------------------------
+    4386255 2026-10-19 06:37:27
+
+==== 1.2 SU CO: xoa nham don thang nay (+ cascade) va da COMMIT ====
+
+DON_THANG_NAY	  ORDERS ORDER_ITEMS   PAYMENTS
+------------- ---------- ----------- ----------
+	    0	    4207	6419	   4207
+
+==== 1.3 Flashback Query: xem du lieu TAI THOI DIEM truoc su co (chi doc, khong sua gi) ====
+
+DON_THANG_NAY_AS_OF_SCN
+-----------------------
+		    793
+
+  ORDER_ID STATUS	     TOTAL
+---------- ------------ ----------
+	 9 PENDING	    684000
+	25 DELIVERED	   1780000
+	33 DELIVERED	    789000
+
+==== 1.4 Flashback Version Query: lich su thay doi cua 1 don -> thay ro lenh DELETE (D) ====
+
+VERSIONS_STARTSCN VERSIONS_ENDSCN OP	 ORDER_ID STATUS	    TOTAL
+----------------- --------------- ---- ---------- ------------ ----------
+			  4386265		9 PENDING	   684000
+	  4386265		  D		9 PENDING	   684000
+
+==== 1.5 Flashback Table: quay nguoc CA 3 BANG cung luc ve SCN an toan ====
+FLASHBACK TABLE 3 bang: 1743 ms
+
+DON_THANG_NAY	  ORDERS ORDER_ITEMS   PAYMENTS
+------------- ---------- ----------- ----------
+	  793	    5000	7640	   5000
+
+==== 1.6 Flashback Drop: lay lai bang da DROP tu thung rac (recycle bin) ====
+
+ORIGINAL_NAME	   OBJECT_NAME			    DROPTIME
+------------------ -------------------------------- -------------------
+EXP_BK_VOUCHERS    BIN$XibhcqiIBYPgYwIAFKzJGw==$0   2026-10-19:06:37:29
+
+KET_QUA
+-------------------------------------------------------------------------
+Da lay lai exp_bk_vouchers: 17 dong
+-- DROP ... PURGE thi bo qua thung rac -> Flashback KHONG cuu duoc (xem kich ban 3: RMAN)

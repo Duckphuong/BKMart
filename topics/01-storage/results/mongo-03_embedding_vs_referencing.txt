@@ -1,0 +1,27 @@
+# 01-storage/mongo/03_embedding_vs_referencing.js — chạy lúc 06:31:18 19/10/2026 (6193 ms)
+
+==== 3.1 Kích thước 1 review ====
+1 review ≈ 231 byte  =>  về lý thuyết 1 document chứa tối đa ~72,628 review
+
+==== 3.2 Thiết kế E: nhúng review cho tới khi chạm giới hạn 16MB ====
+   1000 review -> document 0.23 MB
+  10000 review -> document 2.28 MB
+  50000 review -> document 11.42 MB
+LỖI khi thêm review thứ 70001..71000: 10334 — BSONObj size: 17013341 (0x1039A5D) is invalid. Size must be between 0 and 16793600(16MB) First element: _id: 1
+=> Dừng ở 70,000 review, document = 16.00 MB (giới hạn 16 MB)
+Thời gian $push 1000 review: lúc document nhỏ ~18 ms, lúc document gần 16MB ~41 ms (WiredTiger ghi lại CẢ document)
+
+==== 3.3 Thiết kế R: review ở collection riêng, tham chiếu bằng productId ====
+Nạp 70,000 review vào exp_reviews: 599 ms
+
+==== 3.4 Thêm 1 review mới (thao tác ghi phổ biến nhất) ====
+E: $push 1 review vào document ~16MB (rồi $pop lại)  avg=  114.40 ms
+R: insertOne 1 review vào exp_reviews                avg=    4.85 ms
+
+==== 3.5 Đọc trang sản phẩm: thông tin + 10 review mới nhất ====
+E: findOne + $slice 10 review cuối                   avg=   13.90 ms
+E: findOne cả document (không projection)            avg=  139.60 ms
+R: findOne sản phẩm + find 10 review (index)         avg=    1.85 ms
+
+==== 3.6 Khi nào nhúng là hợp lý? Giỏ hàng: số món ít, luôn đọc/ghi cùng nhau ====
+carts userId=438: 5 món, 450 byte -> nhúng items là đúng (1 lần đọc, cập nhật nguyên tử)

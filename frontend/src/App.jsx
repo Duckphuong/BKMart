@@ -21,6 +21,7 @@ import FlashSalePage from "./pages/buyer/FlashSalePage";         // TV4
 import SellerRegisterPage from "./pages/seller/SellerRegisterPage";   // TV1
 import SellerHomePage from "./pages/seller/SellerHomePage";           // TV4
 import SellerProductsPage from "./pages/seller/SellerProductsPage";   // TV1
+import SellerProductFormPage from "./pages/seller/SellerProductFormPage"; // TV1
 import SellerOrdersPage from "./pages/seller/SellerOrdersPage";       // TV3
 import SellerDashboardPage from "./pages/seller/SellerDashboardPage"; // TV4
 // Admin
@@ -61,6 +62,8 @@ export default function App() {
         <Route path="seller" element={<DashboardLayout title="Kênh người bán" menu={SELLER_MENU} />}>
           <Route index element={<SellerHomePage />} />
           <Route path="products" element={<SellerProductsPage />} />
+          <Route path="products/new" element={<SellerProductFormPage />} />
+          <Route path="products/:id/edit" element={<SellerProductFormPage />} />
           <Route path="orders" element={<SellerOrdersPage />} />
           <Route path="dashboard" element={<SellerDashboardPage />} />
         </Route>

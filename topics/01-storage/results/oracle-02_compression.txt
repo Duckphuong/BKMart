@@ -1,0 +1,42 @@
+# 01-storage/oracle/02_compression.sql — chạy lúc 06:30:20 19/10/2026 (15985 ms)
+
+==== 2.1 Sinh du lieu nguon ====
+==== 2.2 Tao cac ban sao (CTAS = nap hang loat / direct-path) ====
+Elapsed: 00:00:00.29
+Elapsed: 00:00:00.44
+Elapsed: 00:00:00.44
+Elapsed: 00:00:00.49
+Elapsed: 00:00:00.42
+-- Nen theo cot (Hybrid Columnar Compression) chi co tren Exadata / storage cua Oracle:
+CREATE TABLE exp_desc_hcc COLUMN STORE COMPRESS FOR QUERY LOW AS SELECT * FROM exp_desc_src
+                                                                               *
+ERROR at line 1:
+ORA-64307:  Exadata Hybrid Columnar Compression is not supported for tablespaces on this storage type
+Help: https://docs.oracle.com/error-help/db/ora-64307/
+
+==== 2.3 Dung luong sau khi nap ====
+
+TABLE_NAME	     COMPRESSIO COMPRESS_FOR	 BLOCKS    SIZE_MB PCT_OF_NONE
+-------------------- ---------- ------------ ---------- ---------- -----------
+EXP_DESC_ADV	     ENABLED	ADVANCED	   8135 	64	   100
+EXP_DESC_NONE	     DISABLED			   8135 	64	   100
+EXP_DESC_BASIC	     ENABLED	BASIC		   7265 	57	  89.1
+EXP_DESC_ADV_SORT    ENABLED	ADVANCED	   1388 	11	  17.2
+EXP_DESC_BASIC_SORT  ENABLED	BASIC		   1245 	10	  15.6
+
+==== 2.4 Doc toan bang (full scan): bang nho hon -> it block phai doc hon, nhung ton CPU giai nen ====
+NOCOMPRESS					 rows=	66667	avg=   143.53 ms
+BASIC (khong sap xep)				 rows=	66667	avg=   136.64 ms
+BASIC (ORDER BY description)			 rows=	66667	avg=	 4.78 ms
+ADVANCED (ORDER BY description) 		 rows=	66667	avg=	 5.12 ms
+
+==== 2.5 UPDATE thuong (khong phai nap hang loat) tren 1/2 so dong ====
+-- BASIC: dong bi sua duoc ghi lai o dang KHONG nen -> bang phinh ra. ADVANCED: Oracle nen lai block khi day.
+Elapsed: 00:00:00.65
+Elapsed: 00:00:00.58
+Elapsed: 00:00:00.01
+
+TABLE_NAME	     SIZE_MB_SAU_UPDATE
+-------------------- ------------------
+EXP_DESC_ADV_SORT		     11
+EXP_DESC_BASIC_SORT		     10

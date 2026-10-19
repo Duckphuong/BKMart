@@ -39,6 +39,13 @@ export async function login({ email, password }) {
   return { token: signToken(user), user: toPublicUser(user) };
 }
 
+/** Cấp lại token khi role/shop thay đổi (vd vừa mở shop: BUYER -> SELLER) */
+export async function issueSession(userId) {
+  const user = await repo.findById(userId);
+  if (!user) throw HttpError.notFound("Tài khoản không tồn tại");
+  return { token: signToken(user), user: toPublicUser(user) };
+}
+
 export async function me(userId) {
   const user = await repo.findById(userId);
   if (!user) throw HttpError.notFound("Tài khoản không tồn tại");
