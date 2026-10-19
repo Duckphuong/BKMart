@@ -1,0 +1,463 @@
+<title>Bản đồ việc BKMart</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sổ tay kỹ thuật một cột ~ 960px — tab thành viên dính trên cùng; mỗi việc là 1 hàng: việc | file trong repo | đầu ra */
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --fg:#1b2420; --muted:#5d6a64; --line:#dce3df; --code-bg:#edf2ef;
+  --accent:#0b5cc7; --accent-soft:#e6f0fc;
+  --new:#13804f; --new-soft:#e2f4ea; --edit:#9a5b00; --edit-soft:#fbf0dc; --done:#13804f; --todo:#b5562e; --todo-soft:#fbe9e1;
+  --tv1:#16695a; --tv2:#3b5bb5; --tv3:#8a4fb0; --tv4:#b5562e;
+  --f-display:"Lexend",system-ui,sans-serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1a211e; --fg:#e4ebe7; --muted:#9aa8a1; --line:#2c3632; --code-bg:#212a26;
+  --accent:#7fb2ff; --accent-soft:#1c2a40;
+  --new:#5fd39a; --new-soft:#173327; --edit:#e7b35f; --edit-soft:#3a2e1a; --done:#5fd39a; --todo:#f0a07a; --todo-soft:#3a2419;
+  --tv1:#5cc7ad; --tv2:#8aa5ff; --tv3:#cf9cf0; --tv4:#f0a07a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1a211e; --fg:#e4ebe7; --muted:#9aa8a1; --line:#2c3632; --code-bg:#212a26;
+  --accent:#7fb2ff; --accent-soft:#1c2a40;
+  --new:#5fd39a; --new-soft:#173327; --edit:#e7b35f; --edit-soft:#3a2e1a; --done:#5fd39a; --todo:#f0a07a; --todo-soft:#3a2419;
+  --tv1:#5cc7ad; --tv2:#8aa5ff; --tv3:#cf9cf0; --tv4:#f0a07a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;padding-block:26px 64px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(24px,3.6vw,32px)}
+h2{font-size:21px}
+h3{font-size:16.5px;margin-top:22px}
+p{margin:6px 0;max-width:75ch}
+ul{margin:6px 0;padding-left:20px}
+li{margin:2px 0}
+code{font-family:var(--f-mono);font-size:.85em;background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font-family:var(--f-mono);font-size:12.8px;line-height:1.55;background:var(--code-bg);padding:12px 14px;border-radius:8px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lead{color:var(--muted);font-size:15.5px;max-width:75ch}
+header.top{display:grid;gap:6px;padding-bottom:14px}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding-block:8px;margin-bottom:14px}
+nav.tabs button{font:600 14px var(--f-body);color:var(--muted);background:none;border:1px solid transparent;border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px}
+nav.tabs button:hover{background:var(--surface);color:var(--fg)}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);border-color:var(--line)}
+nav.tabs button:focus-visible,.check input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none;display:inline-block}
+.d1{background:var(--tv1)}.d2{background:var(--tv2)}.d3{background:var(--tv3)}.d4{background:var(--tv4)}
+
+.member{display:grid;gap:6px;padding:16px 18px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.member .meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--bg);white-space:nowrap}
+.pill.done{color:var(--done);border-color:var(--done)}
+.pill.todo{color:var(--todo);border-color:var(--todo)}
+.tag{font:600 10.5px var(--f-mono);padding:1px 6px;border-radius:4px;letter-spacing:.02em;white-space:nowrap}
+.tag.new{background:var(--new-soft);color:var(--new)}
+.tag.edit{background:var(--edit-soft);color:var(--edit)}
+.tag.done{background:var(--new-soft);color:var(--done)}
+
+.tbl{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.8px}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--code-bg);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.task{min-width:170px;font-weight:500}
+td.task small{display:block;font-weight:400;color:var(--muted)}
+td.files{min-width:270px}
+td.files div{display:flex;gap:6px;align-items:baseline;margin:2px 0}
+td.out{min-width:220px}
+td.out ul{padding-left:16px;margin:0}
+
+.note{border-radius:8px;padding:10px 14px;margin:12px 0;max-width:80ch;background:var(--accent-soft)}
+.note.warn{background:var(--edit-soft)}
+.note strong:first-child{color:var(--accent)}
+.note.warn strong:first-child{color:var(--edit)}
+
+.checklist{display:grid;gap:4px;margin:8px 0;padding:0;list-style:none}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.check input{margin-top:4px;accent-color:var(--accent);flex:none}
+.check label{cursor:pointer}
+.check input:checked + label{color:var(--muted);text-decoration:line-through}
+.progress{font-size:13px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.card .who{display:flex;align-items:center;gap:7px;font-weight:600}
+.card .count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+footer{margin-top:40px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <span class="eyebrow">BTL Hệ QT CSDL · HK261 · repo Duckphuong/BKMart</span>
+  <h1>Ai làm gì, ở file nào, nộp ra cái gì</h1>
+  <p class="lead">Danh sách việc của từng thành viên, gắn với đúng đường dẫn trong repo. File ghi <span class="tag new">TẠO</span> là file mới phải tạo; file ghi <span class="tag edit">SỬA</span> là file đã có, cần sửa hoặc viết lại. Ô tích ở cuối mỗi tab chỉ lưu trên trình duyệt của bạn.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Thành viên">
+  <button role="tab" data-tab="all" id="t-all" aria-controls="p-all"><span class="dot"></span>Tổng quan</button>
+  <button role="tab" data-tab="tv1" id="t-tv1" aria-controls="p-tv1"><span class="dot d1"></span>TV1 · Storage</button>
+  <button role="tab" data-tab="tv2" id="t-tv2" aria-controls="p-tv2"><span class="dot d2"></span>TV2 · Indexing</button>
+  <button role="tab" data-tab="tv3" id="t-tv3" aria-controls="p-tv3"><span class="dot d3"></span>TV3 · Transaction</button>
+  <button role="tab" data-tab="tv4" id="t-tv4" aria-controls="p-tv4"><span class="dot d4"></span>TV4 · Concurrency</button>
+  <button role="tab" data-tab="rules" id="t-rules" aria-controls="p-rules"><span class="dot"></span>Quy tắc chung</button>
+</nav>
+
+<!-- ===================== TỔNG QUAN ===================== -->
+<section role="tabpanel" id="p-all" aria-labelledby="t-all" hidden>
+  <h2>Tình trạng hiện tại</h2>
+  <div class="grid">
+    <div class="card"><div class="who"><span class="dot d1"></span>TV1 · nhóm trưởng</div><span class="pill done" style="justify-self:start">Đã xong phần code, chờ PR</span><span class="count">F1, F2, topic 01 + 06 ở nhánh <code>Duckphuong</code>. Còn: ghép báo cáo, biên bản họp, nộp bài</span></div>
+    <div class="card"><div class="who"><span class="dot d2"></span>TV2</div><span class="pill todo" style="justify-self:start">Chưa bắt đầu</span><span class="count">F3, F4, dữ liệu lớn + benchmark, topic 02 + 05</span></div>
+    <div class="card"><div class="who"><span class="dot d3"></span>TV3</div><span class="pill todo" style="justify-self:start">Chưa bắt đầu</span><span class="count">F5, F6, F7, Postman, chương Application, topic 03</span></div>
+    <div class="card"><div class="who"><span class="dot d4"></span>TV4</div><span class="pill todo" style="justify-self:start">Chưa bắt đầu</span><span class="count">F8, F9, giao diện, slide, video, topic 04</span></div>
+  </div>
+
+  <h3>Bắt đầu làm (mọi thành viên)</h3>
+<pre><code>git clone https://github.com/Duckphuong/BKMart.git && cd BKMart
+cp .env.example .env
+npm install
+docker compose up -d          # đợi 2 container "healthy" (Oracle mất 1-3 phút)
+npm run db:reset              # tạo bảng + sinh dữ liệu mẫu
+git checkout -b tv2/indexing  # hoặc tv3/checkout, tv4/flash-sale
+npm run dev:backend           # terminal 1 -> http://localhost:4000/api
+npm run dev:frontend          # terminal 2 -> http://localhost:5173
+npm run smoke                 # terminal 3: phải pass hết trước khi mở PR</code></pre>
+  <p>Đọc trước: <code>README.md</code>, <code>backend/README.md</code> (cách viết module, transaction, ghi 2 DB), <code>frontend/README.md</code> (mẫu trang gọi API), <code>docs/database-design.md</code> (bảng và collection), <code>topics/_TEMPLATE.md</code> (mẫu viết topic).</p>
+
+  <h3>Code mẫu nên đọc trước khi viết</h3>
+  <div class="tbl"><table>
+    <tr><th>Muốn làm</th><th>Xem file</th></tr>
+    <tr><td>Module backend đầy đủ (routes → controller → service → repository)</td><td><code>backend/src/modules/seller-products/</code>, <code>backend/src/modules/categories/</code></td></tr>
+    <tr><td>Transaction Oracle nhiều câu lệnh</td><td><code>backend/src/modules/shops/shops.service.js</code> (<code>openShop</code>)</td></tr>
+    <tr><td>Ghi cả Oracle lẫn Mongo, có bù trừ khi lỗi</td><td><code>backend/src/modules/seller-products/seller-products.service.js</code></td></tr>
+    <tr><td>Danh sách có lọc + phân trang + đếm tổng</td><td><code>seller-products.repository.js</code> (<code>search</code>), <code>shops.repository.js</code> (<code>searchShops</code>)</td></tr>
+    <tr><td>Trang có bảng, bộ lọc, phân trang, xác nhận xóa</td><td><code>frontend/src/pages/seller/SellerProductsPage.jsx</code>, <code>pages/admin/AdminShopsPage.jsx</code></td></tr>
+    <tr><td>Form lớn có báo lỗi từng ô</td><td><code>pages/seller/SellerProductFormPage.jsx</code>, <code>pages/RegisterPage.jsx</code></td></tr>
+    <tr><td>Một topic hoàn chỉnh (script, kết quả đo, README)</td><td><code>topics/01-storage/</code>, <code>topics/06-backup-recovery/</code></td></tr>
+  </table></div>
+  <div class="note warn"><strong>Lưu ý:</strong> các file mẫu ở trên chỉ có trên <code>main</code> sau khi PR của TV1 được merge. Trước đó, xem trên nhánh <code>Duckphuong</code>.</div>
+
+  <h3>Mốc thời gian</h3>
+  <div class="tbl"><table>
+    <tr><th>Tuần</th><th>Cả nhóm phải có</th></tr>
+    <tr><td>44</td><td>Mỗi người có API chạy được cho ít nhất 1 chức năng + bản nháp lý thuyết topic + script chạy được trên Oracle. Họp lần 2 (có biên bản)</td></tr>
+    <tr><td>45</td><td>Script MongoDB + bảng số đo trong <code>results/</code>; đủ API của mình; mở PR lần 1</td></tr>
+    <tr><td>46</td><td>Giao diện hoàn chỉnh, đưa topic vào app, review chéo PR, merge vào main. Họp lần 3</td></tr>
+    <tr><td>47</td><td>README topic hoàn chỉnh (= chương báo cáo), slide, video demo dự phòng; TV1 ghép báo cáo và nộp zip</td></tr>
+  </table></div>
+</section>
+
+<!-- ===================== TV1 ===================== -->
+<section role="tabpanel" id="p-tv1" aria-labelledby="t-tv1" hidden>
+  <div class="member">
+    <span class="eyebrow" style="color:var(--tv1)">Thành viên 1 · nhóm trưởng</span>
+    <h2>Storage + Backup &amp; recovery, F1, F2, ghép báo cáo</h2>
+    <div class="meta"><span class="pill done">Code: xong (nhánh Duckphuong)</span><span class="pill todo">Còn: báo cáo, biên bản, nộp bài</span></div>
+  </div>
+
+  <h3>Đã làm</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Trạng thái</th></tr>
+    <tr><td class="task">Dự án nền</td><td class="files"><code>docker-compose.yml</code>, <code>database/</code>, <code>backend/</code>, <code>frontend/</code>, <code>topics/_tools/run-topic.mjs</code></td><td><span class="tag done">ĐÃ CÓ trên main</span></td></tr>
+    <tr><td class="task">F1 · Người bán quản lý sản phẩm</td><td class="files"><code>backend/src/modules/seller-products/</code><br><code>frontend/src/pages/seller/SellerProductsPage.jsx</code>, <code>SellerProductFormPage.jsx</code></td><td><span class="tag done">XONG</span></td></tr>
+    <tr><td class="task">F2 · Mở shop, danh mục, quản lý shop</td><td class="files"><code>backend/src/modules/shops/</code>, <code>modules/categories/</code> (phần admin)<br><code>pages/seller/SellerRegisterPage.jsx</code>, <code>pages/admin/AdminCategoriesPage.jsx</code>, <code>AdminShopsPage.jsx</code></td><td><span class="tag done">XONG</span></td></tr>
+    <tr><td class="task">Topic 01 Storage + topic 06 Backup</td><td class="files"><code>topics/01-storage/</code>, <code>topics/06-backup-recovery/</code> (script, <code>results/</code>, README)</td><td><span class="tag done">XONG</span></td></tr>
+    <tr><td class="task">Đưa topic vào app</td><td class="files"><code>backend/src/modules/admin-storage/</code>, <code>pages/admin/AdminBackupsPage.jsx</code>, <code>database/*/backup_*.sh</code></td><td><span class="tag done">XONG</span></td></tr>
+  </table></div>
+
+  <h3>Còn phải làm</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Đầu ra</th></tr>
+    <tr><td class="task">Merge phần TV1<small>sau khi 1 bạn review</small></td><td class="files"><div><span class="tag edit">PR</span><code>Duckphuong → main</code></div></td><td class="out"><ul><li>PR có ít nhất 1 người review, đã merge</li></ul></td></tr>
+    <tr><td class="task">Biên bản họp<small>rubric Teamwork cần ≥ 1</small></td><td class="files"><div><span class="tag new">TẠO</span><code>docs/meeting-minutes/YYYY-MM-DD.md</code></div><div class="muted" style="font-size:12.5px">theo mẫu <code>_TEMPLATE.md</code></div></td><td class="out"><ul><li>3–4 biên bản (tuần 43–47)</li><li>Có bảng giao việc và hạn</li></ul></td></tr>
+    <tr><td class="task">Khung báo cáo + ghép chương</td><td class="files"><div><span class="tag new">TẠO</span><code>docs/report/</code></div><div class="muted" style="font-size:12.5px">ch1-introduction, ch2-requirements, ch5-teamwork, ch6-conclusion (TV1 viết); ch3 lấy từ README các topic; ch4 do TV3 viết</div></td><td class="out"><ul><li><code>report.pdf</code> 6 chương + References</li><li>Bảng đối chiếu 8 loại query, bảng % đóng góp</li></ul></td></tr>
+    <tr><td class="task">Ảnh cho báo cáo</td><td class="files"><div><span class="tag new">TẠO</span><code>docs/erd.png</code></div><div class="muted" style="font-size:12.5px">xuất từ Mermaid trong <code>docs/database-design.md</code> (mermaid.live)</div></td><td class="out"><ul><li>ERD, ảnh chụp kết quả các thí nghiệm topic 01/06</li></ul></td></tr>
+    <tr><td class="task">Đóng gói nộp bài</td><td class="files"><div><span class="tag new">TẠO</span><code>L01_NhomX.zip</code></div></td><td class="out"><ul><li><code>report.pdf</code>, <code>slides.pdf</code>, source (bỏ <code>node_modules</code>), README cách chạy, link video</li><li>Clone sạch trên máy khác chạy được</li></ul></td></tr>
+  </table></div>
+
+  <h3>Hoàn thành khi</h3>
+  <ul class="checklist" data-key="tv1">
+    <li class="check"><input type="checkbox" id="c-tv1-1"><label for="c-tv1-1">PR <code>Duckphuong</code> đã merge vào main</label></li>
+    <li class="check"><input type="checkbox" id="c-tv1-2"><label for="c-tv1-2">Có ít nhất 3 biên bản họp trong <code>docs/meeting-minutes/</code></label></li>
+    <li class="check"><input type="checkbox" id="c-tv1-3"><label for="c-tv1-3">Báo cáo đủ 6 chương + References, chương 3 có đủ 6 mục topic</label></li>
+    <li class="check"><input type="checkbox" id="c-tv1-4"><label for="c-tv1-4">Bảng % đóng góp được cả nhóm đồng ý</label></li>
+    <li class="check"><input type="checkbox" id="c-tv1-5"><label for="c-tv1-5">Đã thử clone sạch + chạy theo README trên 1 máy khác</label></li>
+    <li class="check"><input type="checkbox" id="c-tv1-6"><label for="c-tv1-6">Đã nộp 1 file zip lên LMS</label></li>
+  </ul>
+</section>
+
+<!-- ===================== TV2 ===================== -->
+<section role="tabpanel" id="p-tv2" aria-labelledby="t-tv2" hidden>
+  <div class="member">
+    <span class="eyebrow" style="color:var(--tv2)">Thành viên 2 · nhánh gợi ý <code>tv2/indexing</code></span>
+    <h2>Indexing + Query processing, F3 tìm kiếm, F4 chi tiết sản phẩm</h2>
+    <div class="meta"><span class="pill todo">Chưa bắt đầu</span><span class="pill">Ưu tiên cao: trang chủ và trang danh mục đang chờ API danh sách sản phẩm</span></div>
+  </div>
+
+  <h3>Chức năng</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Đầu ra</th></tr>
+    <tr><td class="task">F3 · API tìm kiếm &amp; lọc<small>loại query d, e</small></td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>backend/src/modules/products/products.routes.js</code></div>
+        <div><span class="tag new">TẠO</span><code>products.controller.js</code>, <code>products.service.js</code>, <code>products.repository.js</code>, <code>products.schema.js</code></div>
+        <div><span class="tag edit">SỬA</span><code>backend/src/app.js</code> (1 dòng <code>app.use("/api/products", …)</code>)</div>
+      </td>
+      <td class="out"><ul><li><code>GET /api/products?q=&amp;categoryId=&amp;minPrice=&amp;maxPrice=&amp;minRating=&amp;inStock=&amp;sort=&amp;page=</code></li><li>Chỉ trả sản phẩm <code>ACTIVE</code> của shop <code>ACTIVE</code></li><li>Danh mục cha lấy sản phẩm của mọi danh mục con</li><li>Trả <code>{ items, total, page, pageSize, totalPages }</code></li></ul></td></tr>
+    <tr><td class="task">F3 · Giao diện</td>
+      <td class="files">
+        <div><span class="tag edit">SỬA</span><code>frontend/src/pages/buyer/SearchPage.jsx</code></div>
+        <div><span class="tag edit">SỬA</span><code>pages/CategoryPage.jsx</code> (thay khối <code>&lt;Todo&gt;</code>)</div>
+        <div><span class="tag edit">SỬA</span><code>pages/HomePage.jsx</code> (mục "Gợi ý hôm nay")</div>
+      </td>
+      <td class="out"><ul><li>Bộ lọc bên trái, sắp xếp, lưới <code>&lt;ProductCard&gt;</code>, <code>&lt;Pagination&gt;</code></li><li>Đủ trạng thái tải / rỗng / lỗi</li></ul></td></tr>
+    <tr><td class="task">F4 · Chi tiết + đánh giá<small>loại query a, f, h</small></td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span>thêm route trong <code>modules/products/</code></div>
+        <div><span class="tag edit">SỬA</span><code>pages/buyer/ProductDetailPage.jsx</code></div>
+      </td>
+      <td class="out"><ul><li><code>GET /api/products/:id</code> (Oracle + Mongo <code>product_details</code> + shop)</li><li><code>GET /api/products/:id/reviews?rating=&amp;page=</code> + phân bố 1–5 sao bằng <code>$group</code></li><li><code>POST /api/products/:id/reviews</code>: chỉ người có đơn <code>DELIVERED</code> chứa sản phẩm; cập nhật lại <code>products.rating_avg</code>, <code>rating_count</code></li><li>Nút "Thêm vào giỏ" gọi API của TV3</li></ul></td></tr>
+    <tr><td class="task">Smoke test</td><td class="files"><div><span class="tag edit">SỬA</span><code>backend/scripts/smoke-test.js</code> (thêm cuối file)</div></td><td class="out"><ul><li>Test lọc kết hợp, sắp xếp, review không hợp lệ bị chặn</li></ul></td></tr>
+  </table></div>
+
+  <h3>Topic và việc chung</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Đầu ra</th></tr>
+    <tr><td class="task">Dữ liệu lớn cho benchmark</td><td class="files"><div><span class="tag new">TẠO</span><code>database/seed/big.js</code></div><div><span class="tag edit">SỬA</span><code>database/seed/package.json</code> (script <code>big</code>)</div></td><td class="out"><ul><li>500k–1M sản phẩm, 1–2M đơn hàng, ghi theo lô; ghi rõ cách chạy</li><li>Không ghi đè dữ liệu app: dùng bảng/collection <code>exp_*</code> hoặc tham số riêng</li></ul></td></tr>
+    <tr><td class="task">Công cụ benchmark dùng chung</td><td class="files"><div><span class="tag new">TẠO</span><code>topics/_tools/bench.mjs</code></div></td><td class="out"><ul><li>Chạy 1 truy vấn N lần, bỏ lần đầu, in trung bình + p95, ghi CSV vào <code>results/</code></li><li>TV3, TV4 dùng lại</li></ul></td></tr>
+    <tr><td class="task">Topic 02 · Indexing</td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>topics/02-indexing/oracle/0X_*.sql</code></div>
+        <div><span class="tag new">TẠO</span><code>topics/02-indexing/mongo/0X_*.js</code></div>
+        <div><span class="tag edit">SỬA</span><code>topics/02-indexing/README.md</code></div>
+      </td>
+      <td class="out"><ul><li>≥ 5 truy vấn thật, số đo trước/sau index (thời gian, rows/docs examined, plan, dung lượng index)</li><li>B-tree, composite, bitmap, function-based / compound (ESR), multikey, text, TTL</li><li>Thí nghiệm chi phí ghi khi có 0/3/6 index</li><li>Index dùng cho F3 ghi vào <code>database/oracle/1x_*.sql</code> (migration mới)</li></ul></td></tr>
+    <tr><td class="task">Topic 05 · Query processing (bonus)</td><td class="files"><div><span class="tag new">TẠO</span><code>topics/05-query-processing/oracle/</code>, <code>mongo/</code></div><div><span class="tag edit">SỬA</span><code>topics/05-query-processing/README.md</code></div></td><td class="out"><ul><li>CBO, thống kê, các kiểu join, hint; query planner, aggregation pipeline</li><li>So sánh JOIN vs <code>$lookup</code> vs nhúng</li></ul></td></tr>
+  </table></div>
+
+  <h3>Hoàn thành khi</h3>
+  <ul class="checklist" data-key="tv2">
+    <li class="check"><input type="checkbox" id="c-tv2-1"><label for="c-tv2-1">Trang chủ, danh mục, tìm kiếm hiện sản phẩm thật, có lọc + phân trang</label></li>
+    <li class="check"><input type="checkbox" id="c-tv2-2"><label for="c-tv2-2">Trang chi tiết hiện mô tả, thuộc tính, biến thể, shop, review; viết review được</label></li>
+    <li class="check"><input type="checkbox" id="c-tv2-3"><label for="c-tv2-3">README ghi rõ câu truy vấn nào của F3 dùng index nào (bằng chứng "đưa topic vào app")</label></li>
+    <li class="check"><input type="checkbox" id="c-tv2-4"><label for="c-tv2-4"><code>npm run topic -- 02-indexing</code> chạy hết, có file trong <code>results/</code></label></li>
+    <li class="check"><input type="checkbox" id="c-tv2-5"><label for="c-tv2-5">README 02 (và 05) viết theo <code>_TEMPLATE.md</code>, có bảng so sánh + kết luận cho BKMart</label></li>
+    <li class="check"><input type="checkbox" id="c-tv2-6"><label for="c-tv2-6"><code>npm run smoke</code> pass, PR đã có người review</label></li>
+  </ul>
+</section>
+
+<!-- ===================== TV3 ===================== -->
+<section role="tabpanel" id="p-tv3" aria-labelledby="t-tv3" hidden>
+  <div class="member">
+    <span class="eyebrow" style="color:var(--tv3)">Thành viên 3 · nhánh gợi ý <code>tv3/checkout</code></span>
+    <h2>Transaction, F5 giỏ hàng, F6 đặt hàng, F7 đơn hàng</h2>
+    <div class="meta"><span class="pill todo">Chưa bắt đầu</span><span class="pill">Đọc trước mục "Ghi dữ liệu xuống cả 2 DB" trong backend/README.md</span></div>
+  </div>
+
+  <h3>Chức năng</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Đầu ra</th></tr>
+    <tr><td class="task">F5 · Giỏ hàng (MongoDB)<small>loại query a, b, c</small></td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>backend/src/modules/cart/</code> (routes, controller, service, repository, schema)</div>
+        <div><span class="tag edit">SỬA</span><code>backend/src/app.js</code></div>
+        <div><span class="tag edit">SỬA</span><code>frontend/src/pages/buyer/CartPage.jsx</code></div>
+        <div><span class="tag edit">SỬA</span><code>frontend/src/layouts/Header.jsx</code> (số món ở <code>.cart-count</code>)</div>
+      </td>
+      <td class="out"><ul><li><code>GET /api/cart</code>, <code>POST /api/cart/items</code>, <code>PATCH</code>/<code>DELETE /api/cart/items/:productId</code></li><li>Gom theo shop, chọn món để mua, không vượt tồn kho</li><li>Dùng <code>$push</code>, <code>$pull</code>, <code>$set</code> + <code>arrayFilters</code> trên 1 document/người</li></ul></td></tr>
+    <tr><td class="task">F6 · Checkout (Oracle)<small>Transaction</small></td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>backend/src/modules/orders/</code></div>
+        <div><span class="tag new">TẠO</span><code>database/oracle/1x_sp_place_order.sql</code> (nếu viết PL/SQL)</div>
+        <div><span class="tag edit">SỬA</span><code>pages/buyer/CheckoutPage.jsx</code></div>
+      </td>
+      <td class="out"><ul><li><code>POST /api/orders/checkout</code>, <code>GET /api/vouchers/available</code></li><li>Mỗi shop 1 đơn; tạo ORDERS + ORDER_ITEMS + trừ kho + PAYMENTS + voucher trong <b>1 transaction</b></li><li>Trừ kho bằng <code>UPDATE … WHERE stock &gt;= :q</code>, hết hàng thì ROLLBACK và báo rõ món nào</li><li>Thành công mới xóa món khỏi giỏ (Mongo), làm theo mẫu ghi 2 DB</li></ul></td></tr>
+    <tr><td class="task">F7 · Đơn mua + xử lý đơn<small>loại query c, e, f</small></td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span>route trong <code>modules/orders/</code> (+ <code>/api/seller/orders</code>)</div>
+        <div><span class="tag edit">SỬA</span><code>pages/buyer/OrdersPage.jsx</code></div>
+        <div><span class="tag edit">SỬA</span><code>pages/seller/SellerOrdersPage.jsx</code></div>
+      </td>
+      <td class="out"><ul><li><code>GET /api/orders?status=&amp;from=&amp;to=&amp;page=</code>, <code>GET /api/orders/:id</code>, <code>POST /api/orders/:id/cancel</code></li><li>Hủy đơn PENDING: đổi trạng thái + hoàn kho + hoàn voucher trong 1 transaction</li><li>Seller: <code>GET /api/seller/orders</code>, <code>PATCH /api/seller/orders/:id/status</code> chỉ theo thứ tự PENDING → CONFIRMED → SHIPPING → DELIVERED</li></ul></td></tr>
+    <tr><td class="task">Smoke test</td><td class="files"><div><span class="tag edit">SỬA</span><code>backend/scripts/smoke-test.js</code></div></td><td class="out"><ul><li>Checkout thành công; checkout hết hàng thì không còn bản ghi rác; hủy đơn hoàn kho</li></ul></td></tr>
+  </table></div>
+
+  <h3>Topic và việc chung</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Đầu ra</th></tr>
+    <tr><td class="task">Topic 03 · Transaction</td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>topics/03-transaction/oracle/0X_*.sql</code>, <code>mongo/0X_*.js</code></div>
+        <div><span class="tag edit">SỬA</span><code>topics/03-transaction/README.md</code></div>
+      </td>
+      <td class="out"><ul><li>Checkout lỗi giữa chừng: có transaction thì sạch, không có thì rác (ảnh trước/sau)</li><li>SAVEPOINT (voucher lỗi vẫn đặt được đơn), durability (<code>docker kill</code>), <code>w:1</code> vs <code>majority</code></li><li>Mongo <code>withTransaction</code> và cách nhúng order_items để khỏi cần transaction</li><li>Hiệu năng 1.000 lần checkout có/không transaction (dùng <code>bench.mjs</code> của TV2)</li></ul></td></tr>
+    <tr><td class="task">Tài liệu API</td><td class="files"><div><span class="tag new">TẠO</span><code>docs/api/BKMart.postman_collection.json</code></div><div><span class="tag edit">SỬA</span><code>backend/README.md</code> (bảng "Danh sách API")</div></td><td class="out"><ul><li>Mọi API của nhóm, có biến <code>{{token}}</code>, ví dụ body</li></ul></td></tr>
+    <tr><td class="task">Chương 4 · Application</td><td class="files"><div><span class="tag new">TẠO</span><code>docs/report/ch4-application.md</code></div></td><td class="out"><ul><li>Sơ đồ kiến trúc, luồng checkout, ERD + schema Mongo, ảnh màn hình mọi chức năng, các câu truy vấn tiêu biểu</li><li>Mỗi thành viên gửi ảnh + mô tả chức năng của mình</li></ul></td></tr>
+  </table></div>
+
+  <h3>Hoàn thành khi</h3>
+  <ul class="checklist" data-key="tv3">
+    <li class="check"><input type="checkbox" id="c-tv3-1"><label for="c-tv3-1">Thêm vào giỏ → checkout → thấy đơn ở "Đơn mua" và ở "Đơn hàng" của seller</label></li>
+    <li class="check"><input type="checkbox" id="c-tv3-2"><label for="c-tv3-2">Checkout giỏ có hàng từ 2 shop tạo ra 2 đơn; hết hàng thì không tạo đơn nào</label></li>
+    <li class="check"><input type="checkbox" id="c-tv3-3"><label for="c-tv3-3">Hủy đơn hoàn đúng tồn kho và lượt dùng voucher</label></li>
+    <li class="check"><input type="checkbox" id="c-tv3-4"><label for="c-tv3-4"><code>npm run topic -- 03-transaction</code> chạy hết, README có bảng so sánh + kết luận</label></li>
+    <li class="check"><input type="checkbox" id="c-tv3-5"><label for="c-tv3-5">Postman collection chạy được toàn bộ API</label></li>
+    <li class="check"><input type="checkbox" id="c-tv3-6"><label for="c-tv3-6"><code>npm run smoke</code> pass, PR đã có người review</label></li>
+  </ul>
+</section>
+
+<!-- ===================== TV4 ===================== -->
+<section role="tabpanel" id="p-tv4" aria-labelledby="t-tv4" hidden>
+  <div class="member">
+    <span class="eyebrow" style="color:var(--tv4)">Thành viên 4 · nhánh gợi ý <code>tv4/flash-sale</code></span>
+    <h2>Concurrency control, F8 flash sale, F9 thống kê, giao diện, slide</h2>
+    <div class="meta"><span class="pill todo">Chưa bắt đầu</span><span class="pill">F9 chứa subquery: loại query g, nhóm đang còn thiếu</span></div>
+  </div>
+
+  <h3>Chức năng</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Đầu ra</th></tr>
+    <tr><td class="task">F8 · Flash sale<small>Concurrency control</small></td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>backend/src/modules/flash-sales/</code></div>
+        <div><span class="tag edit">SỬA</span><code>backend/src/app.js</code></div>
+        <div><span class="tag edit">SỬA</span><code>pages/buyer/FlashSalePage.jsx</code></div>
+        <div><span class="tag edit">SỬA</span><code>pages/HomePage.jsx</code> (dải flash sale)</div>
+        <div><span class="tag edit">SỬA</span><code>pages/admin/AdminFlashSalesPage.jsx</code></div>
+      </td>
+      <td class="out"><ul><li><code>GET /api/flash-sales/current</code>, <code>POST /api/flash-sales/:id/buy</code>; admin <code>GET</code>/<code>POST /api/admin/flash-sales</code></li><li>Mua = tạo đơn + tăng <code>sold</code> + ghi <code>flash_sale_purchases</code> trong 1 transaction</li><li>200 request đồng thời không bán quá số suất; mỗi người 1 suất (PK)</li><li>Đồng hồ đếm ngược, thanh "Đã bán x/y"</li></ul></td></tr>
+    <tr><td class="task">F9 · Thống kê<small>loại query f, g, h</small></td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>backend/src/modules/stats/</code></div>
+        <div><span class="tag edit">SỬA</span><code>pages/seller/SellerHomePage.jsx</code>, <code>SellerDashboardPage.jsx</code></div>
+        <div><span class="tag edit">SỬA</span><code>pages/admin/AdminHomePage.jsx</code>, <code>AdminDashboardPage.jsx</code></div>
+        <div><span class="tag edit">SỬA</span><code>frontend/package.json</code> (thêm thư viện biểu đồ, vd <code>recharts</code>)</div>
+      </td>
+      <td class="out"><ul><li>Doanh thu theo tháng (<code>SUM … GROUP BY TRUNC(created_at,'MM')</code>)</li><li>Top sản phẩm bán hơn mức trung bình (<b>subquery</b>); khách chưa từng mua (<code>NOT EXISTS</code>); doanh thu theo shop (JOIN)</li><li>Thẻ số liệu nhanh ở trang tổng quan seller/admin</li></ul></td></tr>
+    <tr><td class="task">Smoke test</td><td class="files"><div><span class="tag edit">SỬA</span><code>backend/scripts/smoke-test.js</code></div></td><td class="out"><ul><li>Mua 2 lần cùng 1 suất bị chặn; số liệu thống kê khớp truy vấn SQL kiểm tra</li></ul></td></tr>
+  </table></div>
+
+  <h3>Topic và việc chung</h3>
+  <div class="tbl"><table>
+    <tr><th>Việc</th><th>File / thư mục</th><th>Đầu ra</th></tr>
+    <tr><td class="task">Topic 04 · Concurrency</td>
+      <td class="files">
+        <div><span class="tag new">TẠO</span><code>topics/04-concurrency/oracle/0X_*.sql</code> (kịch bản 2 session)</div>
+        <div><span class="tag new">TẠO</span><code>topics/04-concurrency/mongo/0X_*.js</code></div>
+        <div><span class="tag new">TẠO</span><code>topics/04-concurrency/load/flash-sale.mjs</code> (200 request đồng thời)</div>
+        <div><span class="tag edit">SỬA</span><code>topics/04-concurrency/README.md</code></div>
+      </td>
+      <td class="out"><ul><li>Bảng 4 cách: không kiểm soát (oversell), update có điều kiện, <code>SELECT … FOR UPDATE</code>, SERIALIZABLE / optimistic + retry</li><li>Ảnh chụp ORA-08177, ORA-00060 (deadlock), write conflict của Mongo</li><li>Ghi rõ <code>ORACLE_POOL_MAX</code> đã dùng (mặc định 10 trong <code>.env</code>)</li></ul></td></tr>
+    <tr><td class="task">Hoàn thiện giao diện</td><td class="files"><div><span class="tag edit">SỬA</span><code>frontend/src/styles/global.css</code>, các component dùng chung</div></td><td class="out"><ul><li>Mọi trang có tải / rỗng / lỗi, xem được ở màn hình ~400px</li><li>Báo trước khi sửa component dùng chung (ảnh hưởng cả nhóm)</li></ul></td></tr>
+    <tr><td class="task">Slide + video</td><td class="files"><div><span class="tag new">TẠO</span><code>docs/slides/</code></div></td><td class="out"><ul><li>Slide theo thứ tự phần của từng người</li><li>Video demo dự phòng (link ghi vào README nộp bài)</li></ul></td></tr>
+  </table></div>
+
+  <h3>Hoàn thành khi</h3>
+  <ul class="checklist" data-key="tv4">
+    <li class="check"><input type="checkbox" id="c-tv4-1"><label for="c-tv4-1">Load test 200 request đồng thời: số đơn thành công đúng bằng số suất</label></li>
+    <li class="check"><input type="checkbox" id="c-tv4-2"><label for="c-tv4-2">Admin tạo được đợt flash sale, người mua thấy trên trang chủ</label></li>
+    <li class="check"><input type="checkbox" id="c-tv4-3"><label for="c-tv4-3">Dashboard có biểu đồ doanh thu và đủ 3 truy vấn subquery / NOT EXISTS / JOIN</label></li>
+    <li class="check"><input type="checkbox" id="c-tv4-4"><label for="c-tv4-4"><code>npm run topic -- 04-concurrency</code> chạy hết, README có bảng 4 cách + kết luận</label></li>
+    <li class="check"><input type="checkbox" id="c-tv4-5"><label for="c-tv4-5">Slide xong, video dự phòng đã quay</label></li>
+    <li class="check"><input type="checkbox" id="c-tv4-6"><label for="c-tv4-6"><code>npm run smoke</code> pass, PR đã có người review</label></li>
+  </ul>
+</section>
+
+<!-- ===================== QUY TẮC ===================== -->
+<section role="tabpanel" id="p-rules" aria-labelledby="t-rules" hidden>
+  <h2>Quy tắc chung để ghép code không đụng nhau</h2>
+
+  <h3>File dùng chung: chỉ được thêm, không sửa phần của người khác</h3>
+  <div class="tbl"><table>
+    <tr><th>File</th><th>Được làm gì</th></tr>
+    <tr><td><code>backend/src/app.js</code></td><td>Thêm 1 dòng <code>import</code> + 1 dòng <code>app.use(...)</code> cho module của mình</td></tr>
+    <tr><td><code>frontend/src/App.jsx</code></td><td>Route đã có sẵn cho mọi trang; chỉ thêm route mới khi thật cần (vd trang chi tiết đơn)</td></tr>
+    <tr><td><code>backend/scripts/smoke-test.js</code></td><td>Thêm test vào cuối, đặt tiêu đề <code>// ===== TVx · Fy =====</code></td></tr>
+    <tr><td><code>database/oracle/01_schema.sql</code></td><td><b>Không sửa.</b> Cần bảng/cột/index mới thì tạo file migration <code>database/oracle/1x_ten.sql</code> và báo nhóm</td></tr>
+    <tr><td><code>database/mongo/01_collections.js</code></td><td>Thêm collection mới vào object <code>schemas</code> (kèm validator)</td></tr>
+    <tr><td><code>frontend/src/components/*</code>, <code>styles/global.css</code></td><td>Sửa thì báo nhóm trước (TV4 phụ trách thống nhất giao diện)</td></tr>
+  </table></div>
+
+  <h3>Quy trình git</h3>
+<pre><code>git checkout main && git pull
+git checkout -b tv3/checkout          # 1 nhánh / 1 người (hoặc 1 chức năng)
+# ... code, commit nhỏ, message rõ ràng ...
+git pull origin main                  # cập nhật main trước khi mở PR, tự giải conflict
+npm run smoke                         # phải pass
+git push -u origin tv3/checkout       # rồi mở Pull Request vào main trên GitHub</code></pre>
+  <ul>
+    <li>Mỗi PR có <b>ít nhất 1 người review</b> trước khi merge. Lịch sử PR và commit là bằng chứng teamwork khi chấm.</li>
+    <li>Không commit <code>.env</code>, <code>node_modules/</code>, <code>backups/</code>.</li>
+    <li>Không chạy <code>topics/06-backup-recovery/oracle/03_rman_pitr.sh</code> nếu chưa đọc README của topic 06: script khởi động lại Oracle và đưa DB về quá khứ.</li>
+  </ul>
+
+  <h3>Quy ước code (chi tiết trong backend/README.md, frontend/README.md)</h3>
+  <ul>
+    <li>SQL luôn dùng bind variable <code>:id</code>, không nối chuỗi. Trong <code>withTransaction</code> dùng <code>exec(conn, …)</code>, không dùng <code>query(…)</code>.</li>
+    <li>Không đưa thẳng <code>req.body</code> / <code>req.query</code> vào filter Mongo; dữ liệu đi qua <code>validate()</code> (zod) và đọc từ <code>req.valid</code>.</li>
+    <li>Lỗi nghiệp vụ ném <code>HttpError</code>; danh sách trả <code>{ items, total, page, pageSize, totalPages }</code>.</li>
+    <li>Frontend gọi API qua <code>api.get/post/...</code>, hiển thị tiền bằng <code>formatVND</code>, xác nhận thao tác nguy hiểm bằng <code>useConfirm()</code>.</li>
+  </ul>
+
+  <h3>Quy ước topic (đầu ra phần Demonstration, 30% điểm)</h3>
+  <ul>
+    <li>Script đặt trong <code>topics/0X-…/oracle/</code> và <code>mongo/</code>, tên file đánh số theo thứ tự chạy; <code>99_cleanup.*</code> để dọn.</li>
+    <li>Bảng/collection thí nghiệm có tiền tố <code>exp_</code>, không đụng dữ liệu của app.</li>
+    <li>Chạy bằng <code>npm run topic -- 0X-…</code>; output tự lưu vào <code>results/</code> và phải commit lên (đó là số liệu trong báo cáo).</li>
+    <li>README viết theo <code>topics/_TEMPLATE.md</code> (7 mục), có bảng so sánh có số đo và kết luận "dữ liệu nào của BKMart nên đặt ở DBMS nào".</li>
+    <li>Đo: làm nóng 1 lần, lấy trung bình ≥ 5 lần, ghi rõ kích thước dữ liệu và cấu hình máy.</li>
+  </ul>
+</section>
+
+<footer>BKMart · BTL Hệ Quản trị CSDL HK261 · cập nhật 19/10/2026 theo nhánh <code>main</code> + <code>Duckphuong</code></footer>
+</div>
+
+<script>
+(function () {
+  const tabs = [...document.querySelectorAll("nav.tabs button")];
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+  function show(id) {
+    tabs.forEach((b) => {
+      const on = b.dataset.tab === id;
+      b.setAttribute("aria-selected", on);
+      b.tabIndex = on ? 0 : -1;
+      document.getElementById("p-" + b.dataset.tab).hidden = !on;
+    });
+    store.set("bkmart-map-tab", id);
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => { show(b.dataset.tab); window.scrollTo({ top: 0 }); });
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const n = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      n.focus(); show(n.dataset.tab);
+    });
+  });
+  const valid = (t) => tabs.some((b) => b.dataset.tab === t);
+  let start = (location.hash || "").slice(1);
+  if (!valid(start)) start = store.get("bkmart-map-tab");
+  show(valid(start) ? start : "all");
+
+  // Ô tích: chỉ lưu trên trình duyệt của người xem
+  document.querySelectorAll(".checklist").forEach((list) => {
+    const boxes = [...list.querySelectorAll("input[type=checkbox]")];
+    const label = document.createElement("div");
+    label.className = "progress";
+    list.after(label);
+    const render = () => { label.textContent = `Đã tích ${boxes.filter((b) => b.checked).length}/${boxes.length} mục (chỉ lưu trên trình duyệt này)`; };
+    boxes.forEach((b) => {
+      b.checked = store.get("bkmart-map-" + b.id) === "1";
+      b.addEventListener("change", () => { store.set("bkmart-map-" + b.id, b.checked ? "1" : "0"); render(); });
+    });
+    render();
+  });
+})();
+</script>
