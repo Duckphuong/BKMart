@@ -16,28 +16,110 @@ Bảng phân công chi tiết: [docs/phan-cong.html](docs/phan-cong.html)
 - Node.js 20 trở lên
 - Tuỳ chọn: SQL Developer / DBeaver (Oracle), MongoDB Compass
 
-## Chạy dự án
+## Chạy 2 cơ sở dữ liệu (Oracle + MongoDB)
+
+Cả 2 DB chạy trong Docker, cấu hình nằm ở [docker-compose.yml](docker-compose.yml). Không cần cài Oracle hay MongoDB lên máy.
+
+| Container | Image | Cổng trên máy | Ghi chú |
+|---|---|---|---|
+| `bkmart-oracle` | `gvenzl/oracle-free:23` | `1521` | PDB `FREEPDB1`, schema `BKMART`, múi giờ `Asia/Ho_Chi_Minh` |
+| `bkmart-mongo` | `mongo:7.0` | `27017` | Replica set 1 node `rs0` (bắt buộc để dùng transaction), tự khởi tạo ở healthcheck |
+
+### Bước 1: Mở Docker Desktop
+
+Mở Docker Desktop và đợi biểu tượng cá voi báo **Engine running**.
+Vào *Settings → Resources* cấp cho Docker **ít nhất 4GB RAM**, vì Oracle cần khoảng 2GB.
+
+### Bước 2: Khởi động
 
 ```bash
-cp .env.example .env
-docker compose up -d
-docker compose ps          # đợi cả oracle và mongo đều "healthy"
+cp .env.example .env       # lần đầu: tạo file cấu hình (mật khẩu, chuỗi kết nối)
+docker compose up -d       # hoặc: npm run db:up
 ```
 
-Thông tin kết nối mặc định:
+Lần đầu Docker phải tải image (Oracle khoảng 1,5GB, Mongo khoảng 300MB), rồi Oracle tự khởi tạo database mất 2–5 phút.
+Các lần sau chỉ mất khoảng 30 giây – 1 phút.
+
+### Bước 3: Kiểm tra cả 2 đã sẵn sàng
+
+```bash
+docker compose ps
+```
+
+Cột `STATUS` của cả 2 container phải là `Up … (healthy)`. Nếu còn `(health: starting)` thì đợi thêm.
+Muốn xem Oracle đang khởi tạo tới đâu:
+
+```bash
+docker compose logs -f oracle      # thấy "DATABASE IS READY TO USE!" là xong, Ctrl+C để thoát
+```
+
+Lần đầu chạy (hoặc sau khi xóa sạch dữ liệu), tạo bảng và dữ liệu mẫu bằng `npm run db:reset`, xem mục [Tạo schema và dữ liệu mẫu](#tạo-schema-và-dữ-liệu-mẫu).
+
+### Bước 4: Kết nối
 
 | | Giá trị |
 |---|---|
-| Oracle | `localhost:1521/FREEPDB1`, user `bkmart` / `bkmart123` |
-| Oracle (quản trị) | user `system` / `BkSys#2026` |
-| MongoDB | `mongodb://localhost:27017/?replicaSet=rs0`, database `bkmart` |
+| Oracle (ứng dụng) | host `localhost`, port `1521`, **service name** `FREEPDB1`, user `bkmart` / `bkmart123` |
+| Oracle (quản trị, xem `DBA_*`, `V$*`) | user `system` / `BkSys#2026` (cùng service name `FREEPDB1`) |
+| MongoDB | `mongodb://localhost:27017/?replicaSet=rs0`, database `bkmart`, không cần mật khẩu |
 
-Vào shell trong container:
+Dòng lệnh, vào thẳng trong container:
 
 ```bash
 docker exec -it bkmart-oracle sqlplus bkmart/bkmart123@FREEPDB1
+```
+
+```bash
 docker exec -it bkmart-mongo mongosh bkmart
 ```
+
+Một số lệnh hay dùng:
+
+```sql
+-- trong sqlplus
+SET LINES 200 PAGES 50
+SELECT table_name, num_rows FROM user_tables ORDER BY 1;
+SELECT * FROM orders FETCH FIRST 10 ROWS ONLY;
+```
+
+```js
+// trong mongosh
+show collections
+db.product_details.findOne()
+db.reviews.countDocuments({ rating: 5 })
+```
+
+Gõ `exit` để thoát. Công cụ có giao diện (tùy chọn):
+- **Oracle:** [DBeaver Community](https://dbeaver.io) hoặc extension *Oracle SQL Developer* cho VS Code. Khi tạo kết nối, chọn **Service name** = `FREEPDB1` (không phải SID). Lần đầu DBeaver sẽ hỏi tải driver JDBC, bấm đồng ý.
+- **MongoDB:** [MongoDB Compass](https://www.mongodb.com/products/compass), dán chuỗi `mongodb://localhost:27017/?replicaSet=rs0`.
+
+### Dừng, khởi động lại, xóa sạch
+
+```bash
+docker compose stop        # dừng tạm, giữ nguyên dữ liệu
+docker compose start       # chạy lại sau khi stop
+docker compose down        # xóa container nhưng GIỮ dữ liệu (nằm trong volume oracle-data, mongo-data) = npm run db:down
+docker compose down -v     # XÓA SẠCH cả dữ liệu; lần sau Oracle khởi tạo lại 2-5 phút, rồi phải chạy npm run db:reset
+```
+
+Bạn không cần dừng DB sau mỗi buổi làm. Khi tắt máy, container dừng theo; mở lại Docker Desktop rồi `docker compose up -d` là dữ liệu vẫn còn nguyên.
+Chỉ cần sinh lại dữ liệu (không động tới Docker) thì dùng `npm run db:seed`.
+
+### Sự cố thường gặp
+
+| Lỗi | Cách sửa |
+|---|---|
+| `failed to connect to the docker API … dockerDesktopLinuxEngine` | Docker Desktop chưa chạy hoặc đang khởi động: mở Docker Desktop, đợi *Engine running* |
+| `Bind for 0.0.0.0:1521 failed: port is already allocated` (hoặc `27017`) | Máy đang có Oracle/MongoDB cài sẵn chiếm cổng: tắt service đó (Windows: *Services* → dừng `OracleService…` / `MongoDB`), hoặc đổi cổng bên trái trong `docker-compose.yml` (vd `"1522:1521"`) và sửa `.env` cho khớp |
+| Oracle mãi `(health: starting)` hoặc `unhealthy` | Lần đầu cần 2–5 phút; xem `docker compose logs -f oracle`. Nếu báo thiếu bộ nhớ thì tăng RAM cho Docker |
+| `ORA-12514: … listener does not currently know of service` | Oracle chưa mở xong `FREEPDB1`: đợi container `healthy` rồi thử lại |
+| Backend báo `Không khởi động được API. Đã chạy docker compose up -d chưa?` | Một trong 2 DB chưa `healthy`, hoặc `.env` sai mật khẩu/cổng |
+| `Transaction numbers are only allowed on a replica set member` | Replica set Mongo chưa khởi tạo: `docker compose restart mongo`, đợi `healthy`. Vẫn lỗi thì chạy `docker exec -it bkmart-mongo mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]})"` |
+| Chạy `docker exec … /opt/bkmart/...` trên Git Bash báo không thấy file | Git Bash tự đổi đường dẫn `/opt/...`: chạy `export MSYS_NO_PATHCONV=1` trước (hoặc dùng PowerShell / CMD) |
+| Script `.sh` báo `$'\r': command not found` | File bị đổi sang xuống dòng CRLF. Repo đã có `.gitattributes` ép LF; nếu clone trước khi có file này thì chạy `git rm --cached -r . && git reset --hard` để lấy lại file |
+| Muốn làm lại từ đầu | `docker compose down -v`, `docker compose up -d`, đợi `healthy`, rồi `npm run db:reset` |
+
+## Chạy ứng dụng
 
 ### Tạo schema và dữ liệu mẫu
 
