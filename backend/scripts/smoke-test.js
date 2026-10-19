@@ -110,5 +110,148 @@ await check("Route không tồn tại -> 404 ROUTE_NOT_FOUND", async () => {
 
 // ---- TV1/TV2/TV3/TV4: thêm test cho chức năng của mình bên dưới ----
 
+// ======================= TV1 · topic 01 + 06 trong app =======================
+const adminTk = (await call("POST", "/auth/login", { body: { email: "admin@bkmart.vn", password: "123456" } })).data.token;
+
+await check("Storage: dung lượng bảng Oracle + collection Mongo của ứng dụng", async () => {
+  const r = await call("GET", "/admin/storage", { token: adminTk });
+  const names = r.data?.oracle?.tables.map((t) => t.tableName) || [];
+  expect(r.status === 200 && names.includes("ORDERS") && !names.some((n) => n.startsWith("EXP") || n.startsWith("SYS_")), `${r.status} ${names}`);
+  expect(r.data.mongo.collections.some((c) => c.collection === "product_details" && c.compressor === "snappy"), "thiếu Mongo stats");
+});
+
+await check("Flashback Query: ORDERS 5 phút trước; tên bảng lạ -> 400", async () => {
+  const ok = await call("GET", "/admin/storage/flashback?table=orders&minutesAgo=5", { token: adminTk });
+  expect(ok.status === 200 && typeof ok.data.pastCount === "number", `${ok.status} ${JSON.stringify(ok.data)}`);
+  const bad = await call("GET", "/admin/storage/flashback?table=users%20where%201=1&minutesAgo=5", { token: adminTk });
+  expect(bad.status === 400, `tên bảng lạ: ${bad.status}`);
+});
+
+await check("Storage/Backup: người mua gọi -> 403", async () => {
+  const r = await call("GET", "/admin/storage/backups", { token: buyerToken });
+  expect(r.status === 403, `status ${r.status}`);
+});
+
+// ======================= TV1 · F1 + F2 =======================
+const login = async (email) => (await call("POST", "/auth/login", { body: { email, password: "123456" } })).data.token;
+const [sellerToken, adminToken, seller2Token] = await Promise.all([login("seller1@bkmart.vn"), login("admin@bkmart.vn"), login("seller2@bkmart.vn")]);
+const laptopCat = (await call("GET", "/categories/laptop")).data;
+const sampleProduct = {
+  name: "Laptop Smoke Test 14 inch", categoryId: laptopCat.id, price: 15990000, stock: 12,
+  description: "Sản phẩm tạo bởi smoke test", attributes: { cpu: "Intel Core i5-1335U", ram: "16GB", weightKg: 1.4 },
+  images: ["https://picsum.photos/seed/smoke/800/800"],
+  variants: [{ options: { color: "Bạc" }, priceDelta: 0 }, { options: { color: "Xám" }, priceDelta: 200000 }],
+  tags: ["laptop", "Smoke"],
+};
+
+await check("F1 GET /seller/products: 40 sản phẩm của shop + summary theo trạng thái", async () => {
+  const r = await call("GET", "/seller/products?pageSize=5&sort=bestSelling", { token: sellerToken });
+  expect(r.status === 200 && r.data.items.length === 5 && r.data.summary.total === 40, `${r.status} ${JSON.stringify(r.data).slice(0, 200)}`);
+  expect(r.data.items[0].soldCount >= r.data.items[4].soldCount, "sort bestSelling sai");
+});
+
+await check("F1 GET /seller/products lọc kết hợp (status + q) chỉ trả đúng điều kiện", async () => {
+  const r = await call("GET", "/seller/products?status=ACTIVE&q=a&pageSize=100", { token: sellerToken });
+  expect(r.status === 200 && r.data.items.every((p) => p.status === "ACTIVE" && /a/i.test(p.name)), `${r.status}`);
+});
+
+await check("F1 gợi ý thuộc tính danh mục Laptop lấy từ Mongo (cpu, ram, ...)", async () => {
+  const r = await call("GET", `/seller/products/attribute-suggestions?categoryId=${laptopCat.id}`, { token: sellerToken });
+  const keys = r.data.attributes?.map((a) => a.key) || [];
+  expect(r.status === 200 && keys.includes("cpu") && keys.includes("ram"), `${r.status} ${keys}`);
+});
+
+await check("F1 người mua gọi API người bán -> 403", async () => {
+  const r = await call("GET", "/seller/products", { token: buyerToken });
+  expect(r.status === 403, `status ${r.status}`);
+});
+
+await check("F1 tên thuộc tính bắt đầu bằng $ -> 400 (chặn NoSQL injection)", async () => {
+  const r = await call("POST", "/seller/products", { token: sellerToken, body: { ...sampleProduct, attributes: { $where: "1" } } });
+  expect(r.status === 400, `status ${r.status}`);
+});
+
+await check("F1 chọn danh mục cha (không phải lá) -> 400", async () => {
+  const r = await call("POST", "/seller/products", { token: sellerToken, body: { ...sampleProduct, categoryId: laptopCat.breadcrumb[0].id } });
+  expect(r.status === 400, `status ${r.status}`);
+});
+
+await check("F1 thêm -> sửa -> ẩn -> xóa sản phẩm, dữ liệu khớp ở cả Oracle và Mongo", async () => {
+  const created = await call("POST", "/seller/products", { token: sellerToken, body: sampleProduct });
+  expect(created.status === 201, `tạo: ${created.status} ${JSON.stringify(created.data)}`);
+  const id = created.data.productId;
+  expect(created.data.details.attributes.cpu === "Intel Core i5-1335U" && created.data.details.variants.length === 2, "Mongo details sai");
+  expect(created.data.details.variants[1].sku === `${id}-XAM`, `sku ${created.data.details.variants[1].sku}`);
+
+  const updated = await call("PUT", `/seller/products/${id}`, { token: sellerToken, body: { ...sampleProduct, price: 14990000, attributes: { cpu: "AMD Ryzen 7 8845HS" } } });
+  expect(updated.status === 200 && updated.data.price === 14990000 && updated.data.details.attributes.cpu === "AMD Ryzen 7 8845HS" && !("ram" in updated.data.details.attributes), "sửa sai");
+
+  const hidden = await call("PATCH", `/seller/products/${id}/status`, { token: sellerToken, body: { status: "HIDDEN" } });
+  expect(hidden.status === 200 && hidden.data.status === "HIDDEN", `ẩn: ${hidden.status}`);
+
+  const other = await call("GET", `/seller/products/${id}`, { token: seller2Token });
+  expect(other.status === 404, `shop khác xem được: ${other.status}`);
+
+  const del = await call("DELETE", `/seller/products/${id}`, { token: sellerToken });
+  expect(del.status === 204, `xóa: ${del.status}`);
+  const gone = await call("GET", `/seller/products/${id}`, { token: sellerToken });
+  expect(gone.status === 404, `sau khi xóa: ${gone.status}`);
+});
+
+await check("F1 xóa sản phẩm đã có đơn hàng -> 409", async () => {
+  const best = (await call("GET", "/seller/products?sort=bestSelling&pageSize=1", { token: sellerToken })).data.items[0];
+  const r = await call("DELETE", `/seller/products/${best.productId}`, { token: sellerToken });
+  expect(r.status === 409, `status ${r.status}`);
+});
+
+await check("F2 admin thêm/sửa/xóa danh mục; chặn cấp 3; chặn xóa danh mục còn sản phẩm", async () => {
+  const root = laptopCat.breadcrumb[0];
+  const c1 = await call("POST", "/categories", { token: adminToken, body: { name: `Màn hình smoke ${Date.now()}`, parentId: root.id } });
+  expect(c1.status === 201 && c1.data.slug.startsWith("man-hinh-smoke"), `tạo: ${c1.status} ${JSON.stringify(c1.data)}`);
+  const lvl3 = await call("POST", "/categories", { token: adminToken, body: { name: "Cấp ba", parentId: c1.data.categoryId } });
+  expect(lvl3.status === 400, `cấp 3: ${lvl3.status}`);
+  const dup = await call("POST", "/categories", { token: adminToken, body: { name: "Laptop", slug: "laptop", parentId: root.id } });
+  expect(dup.status === 409, `trùng slug: ${dup.status}`);
+  const upd = await call("PUT", `/categories/${c1.data.categoryId}`, { token: adminToken, body: { name: "Màn hình máy tính smoke", slug: `mh-smoke-${Date.now()}`, parentId: root.id } });
+  expect(upd.status === 200 && upd.data.name === "Màn hình máy tính smoke", `sửa: ${upd.status}`);
+  const inUse = await call("DELETE", `/categories/${laptopCat.id}`, { token: adminToken });
+  expect(inUse.status === 409 && inUse.data.error.details.productCount > 0, `xóa laptop: ${inUse.status}`);
+  const del = await call("DELETE", `/categories/${c1.data.categoryId}`, { token: adminToken });
+  expect(del.status === 204, `xóa: ${del.status}`);
+  const notAdmin = await call("POST", "/categories", { token: sellerToken, body: { name: "Hack" } });
+  expect(notAdmin.status === 403, `seller tạo danh mục: ${notAdmin.status}`);
+});
+
+await check("F2 admin xem shop sắp theo doanh thu (JOIN + GROUP BY)", async () => {
+  const r = await call("GET", "/admin/shops?sort=revenue&pageSize=5", { token: adminToken });
+  expect(r.status === 200 && r.data.items.length === 5 && r.data.total >= 50, `${r.status} ${JSON.stringify(r.data).slice(0, 200)}`);
+  expect(r.data.items[0].revenue >= r.data.items[4].revenue && r.data.items[0].ownerEmail, "sort/ownerEmail sai");
+});
+
+await check("F2 admin khóa shop -> seller của shop đó không thêm được sản phẩm; mở lại thì được", async () => {
+  const me2 = (await call("GET", "/auth/me", { token: seller2Token })).data;
+  const lock = await call("PATCH", `/admin/shops/${me2.shop.id}/status`, { token: adminToken, body: { status: "LOCKED" } });
+  expect(lock.status === 200 && lock.data.status === "LOCKED", `khóa: ${lock.status}`);
+  const blocked = await call("POST", "/seller/products", { token: seller2Token, body: sampleProduct });
+  const unlock = await call("PATCH", `/admin/shops/${me2.shop.id}/status`, { token: adminToken, body: { status: "ACTIVE" } });
+  expect(blocked.status === 403, `seller shop bị khóa vẫn thêm được: ${blocked.status}`);
+  expect(unlock.status === 200 && unlock.data.status === "ACTIVE", `mở: ${unlock.status}`);
+});
+
+await check("F2 người mua mở shop -> role SELLER + token mới; trùng tên shop -> 409", async () => {
+  const email = `newshop${Date.now()}@test.vn`;
+  const reg = await call("POST", "/auth/register", { body: { email, password: "123456", fullName: "Chủ Shop Mới" } });
+  const name = `Shop Smoke ${Date.now()}`;
+  const r = await call("POST", "/shops", { token: reg.data.token, body: { name, address: "268 Lý Thường Kiệt" } });
+  expect(r.status === 201 && r.data.user.role === "SELLER" && r.data.user.shop?.name === name, `${r.status} ${JSON.stringify(r.data)}`);
+  const list = await call("GET", "/seller/products", { token: r.data.token });
+  expect(list.status === 200 && list.data.total === 0, `shop mới: ${list.status}`);
+  const reg2 = await call("POST", "/auth/register", { body: { email: `x${email}`, password: "123456", fullName: "Người Thứ Hai" } });
+  const dup = await call("POST", "/shops", { token: reg2.data.token, body: { name: name.toUpperCase() } });
+  expect(dup.status === 409, `trùng tên: ${dup.status}`);
+  const again = await call("POST", "/shops", { token: r.data.token, body: { name: "Shop thứ hai" } });
+  expect(again.status === 403, `seller mở shop lần 2: ${again.status}`);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -1,0 +1,61 @@
+# 01-storage/mongo/00_overview.js — chạy lúc 06:30:45 19/10/2026 (707 ms)
+
+==== 0.1 Storage engine và cấu hình ====
+{
+  storageEngine: 'wiredTiger',
+  persistent: true,
+  cacheMaxMB: 3385,
+  cacheUsedMB: 2384,
+  journal: 'WiredTiger journal (write-ahead log) trong /data/db/journal'
+}
+
+==== 0.2 Dữ liệu của ứng dụng: logic (BSON) vs dung lượng thật trên đĩa ====
+{
+  collections: 4,
+  objects: 8667,
+  dataSizeMB: '2.89',
+  storageSizeMB: '1.80',
+  indexSizeMB: '1.18'
+}
+
+==== 0.3 Từng collection (dataSize = BSON chưa nén, storageSize = đã nén trên đĩa) ====
+product_details  docs=  2000  avgDoc=  933 B  data=  1.78 MB  disk=  0.83 MB  index= 0.13 MB  compressor=snappy
+reviews          docs=  3503  avgDoc=  236 B  data=  0.79 MB  disk=  0.72 MB  index= 0.88 MB  compressor=snappy
+carts            docs=   120  avgDoc=  287 B  data=  0.03 MB  disk=  0.05 MB  index= 0.09 MB  compressor=snappy
+activity_logs    docs=  3044  avgDoc=   98 B  data=  0.29 MB  disk=  0.20 MB  index= 0.09 MB  compressor=snappy
+
+==== 0.4 Kích thước BSON của 1 document mẫu (giới hạn 16MB / document) ====
+product_details productId=4: 1251 byte, 6 biến thể, 6 thuộc tính
+{
+  attributes: {
+    brand: 'OPPO',
+    screen: '6.8 inch',
+    ram: '12GB',
+    battery: '4900 mAh',
+    os: 'Android 15',
+    warrantyMonths: 12
+  },
+  variants: [
+    {
+      sku: '4-128GB-DEN',
+      options: {
+        storage: '128GB',
+        color: 'Đen'
+      },
+      priceDelta: 20000
+    },
+    {
+      sku: '4-128GB-TIM',
+      options: {
+        storage: '128GB',
+        color: 'Tím'
+      },
+      priceDelta: 20000
+    }
+  ]
+}
+
+==== 0.5 Mỗi collection / index là 1 file .wt riêng trên đĩa ====
+dbPath = /data/db  (xem bằng: docker exec bkmart-mongo ls -la /data/db)
+product_details: statistics:table:collection-47--67873388248122817
+reviews: statistics:table:collection-49--67873388248122817
