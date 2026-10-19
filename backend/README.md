@@ -122,6 +122,43 @@ Không đưa thẳng `req.body` / `req.query` vào filter. Hãy lấy từng tr�
 | GET | `/api/auth/me` | đăng nhập | Thông tin tài khoản + shop | nền |
 | GET | `/api/categories` | public | Cây danh mục kèm số sản phẩm | nền |
 | GET | `/api/categories/:slug` | public | 1 danh mục + breadcrumb | nền |
+| POST | `/api/categories` | ADMIN | Thêm danh mục `{ name, slug?, parentId? }` (tối đa 2 cấp, slug tự sinh) | TV1 · F2 |
+| PUT | `/api/categories/:id` | ADMIN | Sửa danh mục | TV1 · F2 |
+| DELETE | `/api/categories/:id` | ADMIN | Xóa; 409 nếu còn danh mục con/sản phẩm | TV1 · F2 |
+| POST | `/api/shops` | BUYER | Mở shop `{ name, description?, address? }`: tạo SHOPS + đổi role SELLER (1 transaction), trả `{ token, user }` mới | TV1 · F2 |
+| GET | `/api/admin/shops` | ADMIN | `?status=&q=&sort=newest\|revenue\|orders\|products\|name&page=` kèm số SP, số đơn, doanh thu | TV1 · F2 |
+| PATCH | `/api/admin/shops/:id/status` | ADMIN | `{ status: ACTIVE\|LOCKED }`; shop bị khóa không thêm/sửa sản phẩm được | TV1 · F2 |
+| GET | `/api/seller/products` | SELLER | `?status=&categoryId=&q=&lowStock=1&sort=&page=` + `summary` đếm theo trạng thái | TV1 · F1 |
+| GET | `/api/seller/products/:id` | SELLER | Sản phẩm (Oracle) + `details` (Mongo) | TV1 · F1 |
+| POST | `/api/seller/products` | SELLER | Thêm: ghi Oracle + Mongo, có bù trừ khi lỗi | TV1 · F1 |
+| PUT | `/api/seller/products/:id` | SELLER | Sửa toàn bộ (cùng body với POST) | TV1 · F1 |
+| PATCH | `/api/seller/products/:id/status` | SELLER | `{ status: ACTIVE\|HIDDEN }`, không mở lại được sản phẩm BANNED | TV1 · F1 |
+| DELETE | `/api/seller/products/:id` | SELLER | Xóa; 409 nếu đã có đơn hàng/flash sale (chỉ ẩn được) | TV1 · F1 |
+| GET | `/api/seller/products/attribute-suggestions` | SELLER | `?categoryId=` gợi ý thuộc tính/phân loại bằng aggregate trên Mongo | TV1 · F1 |
 
+| GET | `/api/admin/storage` | ADMIN | Dung lượng thật từng bảng Oracle (segment bảng/index/LOB) và collection Mongo ($collStats) | TV1 · topic 01 |
+| GET | `/api/admin/storage/backups` | ADMIN | Lịch sử sao lưu (Mongo `backup_logs`) | TV1 · topic 06 |
+| POST | `/api/admin/storage/backups` | ADMIN | `{ type: oracle-datapump\|mongodump }`, trả 202, chạy nền bằng `docker exec`; 409 nếu đang chạy | TV1 · topic 06 |
+| GET | `/api/admin/storage/flashback` | ADMIN | `?table=ORDERS&minutesAgo=10`, đếm dòng hiện tại và `AS OF TIMESTAMP` | TV1 · topic 06 |
+
+Body của POST/PUT `/api/seller/products`:
+
+```json
+{ "name": "Laptop ASUS Vivobook 14", "categoryId": 17, "price": 15990000, "stock": 25,
+  "thumbnailUrl": "https://...", "description": "...", "images": ["https://..."], "tags": ["laptop"],
+  "attributes": { "cpu": "Intel Core i5-1335U", "ram": "16GB", "weightKg": 1.4 },
+  "variants": [ { "options": { "color": "Bạc" }, "priceDelta": 0 }, { "options": { "color": "Xám" }, "priceDelta": 200000 } ] }
+```
+
+### Ghi dữ liệu xuống cả 2 DB cùng lúc (mẫu trong `seller-products.service.js`)
+
+Oracle và MongoDB không chung một transaction được. Thứ tự an toàn:
+
+1. Mở transaction Oracle và ghi, **chưa COMMIT**.
+2. Ghi MongoDB.
+3. COMMIT Oracle.
+
+Nếu bước 1 hoặc 2 lỗi thì Oracle ROLLBACK, không có gì bị lệch. Nếu bước 3 lỗi thì xóa hoặc khôi phục lại document Mongo (*compensation*).
+TV3 (checkout: đơn ở Oracle, giỏ hàng ở Mongo) nên làm theo đúng mẫu này. Đây cũng là ý quan trọng cho phần kết luận polyglot trong báo cáo.
 
 Gọi API cần đăng nhập: lấy `token` từ `/auth/login` rồi gửi header `Authorization: Bearer <token>`.
