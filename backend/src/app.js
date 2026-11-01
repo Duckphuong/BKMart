@@ -8,6 +8,7 @@ import categoryRoutes from "./modules/categories/categories.routes.js";
 import { shopRoutes, adminShopRoutes } from "./modules/shops/shops.routes.js";
 import sellerProductRoutes from "./modules/seller-products/seller-products.routes.js";
 import adminStorageRoutes from "./modules/admin-storage/admin-storage.routes.js";
+import cartRoutes from "./modules/cart/cart.routes.js";
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp() {
   app.use("/api/admin/shops", adminShopRoutes);           // F2 quản lý shop (TV1)
   app.use("/api/seller/products", sellerProductRoutes);   // F1 sản phẩm của người bán (TV1)
   app.use("/api/admin/storage", adminStorageRoutes);      // topic 01 + 06 trong app (TV1)
+  app.use("/api/cart", cartRoutes);                       // F5 giỏ hàng (TV3)
 
   app.use(notFound);
   app.use(errorHandler);

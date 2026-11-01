@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import Icon from "../components/Icon";
 import "./Header.css";
@@ -9,8 +10,38 @@ const QUICK_KEYWORDS = ["áo thun", "tai nghe bluetooth", "laptop gaming", "son 
 export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get("q") || "");
+  const [cartCount, setCartCount] = useState(0);
+
+  const loadCartCount = useCallback(async () => {
+    if (!user) {
+      setCartCount(0);
+      return;
+    }
+    try {
+      const cart = await api.get("/cart");
+      setCartCount(Number(cart?.summary?.itemCount) || 0);
+    } catch {
+      // Badge là thông tin phụ; trang giỏ hàng sẽ hiển thị lỗi đầy đủ nếu API lỗi.
+      setCartCount(0);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadCartCount();
+  }, [loadCartCount, location.pathname]);
+
+  useEffect(() => {
+    const update = (event) => {
+      const count = Number(event.detail?.count);
+      if (Number.isFinite(count) && count >= 0) setCartCount(count);
+      else loadCartCount();
+    };
+    window.addEventListener("bkmart:cart-updated", update);
+    return () => window.removeEventListener("bkmart:cart-updated", update);
+  }, [loadCartCount]);
 
   const submit = (e) => {
     e.preventDefault();
@@ -62,9 +93,11 @@ export default function Header() {
           </nav>
         </div>
 
-        {/* TV3 (F5): hiển thị số món trong giỏ ở badge .cart-count */}
-        <NavLink to="/cart" className="cart-link" aria-label="Giỏ hàng">
+        <NavLink to="/cart" className="cart-link" aria-label={`Giỏ hàng, ${cartCount} món`}>
           <Icon name="cart" size={28} />
+          {user && cartCount > 0 && (
+            <span className="cart-count" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>
+          )}
         </NavLink>
       </div>
     </header>

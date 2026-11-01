@@ -135,6 +135,10 @@ Không đưa thẳng `req.body` / `req.query` vào filter. Hãy lấy từng tr�
 | PATCH | `/api/seller/products/:id/status` | SELLER | `{ status: ACTIVE\|HIDDEN }`, không mở lại được sản phẩm BANNED | TV1 · F1 |
 | DELETE | `/api/seller/products/:id` | SELLER | Xóa; 409 nếu đã có đơn hàng/flash sale (chỉ ẩn được) | TV1 · F1 |
 | GET | `/api/seller/products/attribute-suggestions` | SELLER | `?categoryId=` gợi ý thuộc tính/phân loại bằng aggregate trên Mongo | TV1 · F1 |
+| GET | `/api/cart` | đăng nhập | Giỏ hàng hiện tại, gom theo shop, kèm giá/tồn kho mới nhất từ Oracle và `summary` | TV3 · F5 |
+| POST | `/api/cart/items` | đăng nhập | Thêm/tăng món `{ productId, quantity? }`; chặn vượt tồn kho | TV3 · F5 |
+| PATCH | `/api/cart/items/:productId` | đăng nhập | Sửa `{ quantity?, selected? }` bằng `$set` + `arrayFilters` | TV3 · F5 |
+| DELETE | `/api/cart/items/:productId` | đăng nhập | Bỏ món khỏi document giỏ bằng `$pull` | TV3 · F5 |
 
 | GET | `/api/admin/storage` | ADMIN | Dung lượng thật từng bảng Oracle (segment bảng/index/LOB) và collection Mongo ($collStats) | TV1 · topic 01 |
 | GET | `/api/admin/storage/backups` | ADMIN | Lịch sử sao lưu (Mongo `backup_logs`) | TV1 · topic 06 |
