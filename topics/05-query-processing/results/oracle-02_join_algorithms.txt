@@ -1,0 +1,55 @@
+# 05-query-processing/oracle/02_join_algorithms.sql — chạy lúc 17:21:46 1/11/2026 (4505 ms)
+
+==== 2.1 Tao 3 bang: EXP_QP_SHOPS (500), EXP_QP_ORDERS (50.000), EXP_QP_ITEMS (100.000) ====
+
+==== 2.2 Kich ban A (OLTP - tap nho): Lay don hang + san pham + shop cua 1 khach hang (buyer_id = 42 -> 20 don, 40 dong) ====
+Kich ban A [CBO tu chon: Nested Loops]			 rows=	   40	avg=	 0.06 ms
+Kich ban A [Ep Hint USE_NL (Nested Loops)]		 rows=	   40	avg=	 0.08 ms
+Kich ban A [Ep Hint USE_HASH (Hash Join)]		 rows=	   40	avg=	 8.58 ms
+Kich ban A [Ep Hint USE_MERGE (Sort-Merge)]		 rows=	   40	avg=	24.45 ms
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 475404275
+
+--------------------------------------------------------------------------------------------
+| Id  | Operation				| Name		      | Rows  | Cost (%CPU)|
+--------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			|		      |    40 |    86	(2)|
+|   1 |  NESTED LOOPS				|		      |    40 |    86	(2)|
+|   2 |   NESTED LOOPS				|		      |    40 |    86	(2)|
+|   3 |    MERGE JOIN				|		      |    20 |    26	(4)|
+|   4 |     TABLE ACCESS BY INDEX ROWID 	| EXP_QP_SHOPS	      |   500 |     4	(0)|
+|   5 |      INDEX FULL SCAN			| SYS_C008912	      |   500 |     1	(0)|
+|   6 |     SORT JOIN				|		      |    20 |    22	(5)|
+|   7 |      TABLE ACCESS BY INDEX ROWID BATCHED| EXP_QP_ORDERS       |    20 |    21	(0)|
+|   8 |       INDEX RANGE SCAN			| IX_EXP_QP_ORD_BUYER |    20 |     1	(0)|
+|   9 |    INDEX RANGE SCAN			| PK_EXP_QP_ITEMS     |     2 |     1	(0)|
+|  10 |   TABLE ACCESS BY INDEX ROWID		| EXP_QP_ITEMS	      |     2 |     3	(0)|
+--------------------------------------------------------------------------------------------
+
+==== 2.3 Kich ban B (OLAP - tap lon): Ket noi toan bo 50.000 don + 100.000 dong + 500 shop de tinh doanh thu theo thanh pho ====
+Kich ban B [CBO tu chon: Hash Join]			 rows=	    3	avg=	24.25 ms
+Kich ban B [Ep Hint USE_HASH (Hash Join)]		 rows=	    3	avg=	20.75 ms
+Kich ban B [Ep Hint USE_MERGE (Sort-Merge)]		 rows=	    3	avg=	59.06 ms
+Kich ban B [Ep Hint USE_NL (Nested Loops)]		 rows=	    3	avg=	70.54 ms
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 155332210
+
+----------------------------------------------------------------------------
+| Id  | Operation		      | Name	      | Rows  | Cost (%CPU)|
+----------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	      | 	      |     3 |   281	(2)|
+|   1 |  HASH GROUP BY		      | 	      |     3 |   281	(2)|
+|   2 |   MERGE JOIN		      | 	      |   500 |   280	(2)|
+|   3 |    TABLE ACCESS BY INDEX ROWID| EXP_QP_SHOPS  |   500 |     4	(0)|
+|   4 |     INDEX FULL SCAN	      | SYS_C008912   |   500 |     1	(0)|
+|   5 |    SORT JOIN		      | 	      |   500 |   276	(2)|
+|   6 |     VIEW		      | VW_GBC_10     |   500 |   275	(2)|
+|   7 |      HASH GROUP BY	      | 	      |   500 |   275	(2)|
+|   8 |       HASH JOIN 	      | 	      | 49470 |   273	(1)|
+|   9 |        TABLE ACCESS FULL      | EXP_QP_ORDERS | 25000 |   102	(0)|
+|  10 |        TABLE ACCESS FULL      | EXP_QP_ITEMS  |   100K|   170	(0)|
+----------------------------------------------------------------------------

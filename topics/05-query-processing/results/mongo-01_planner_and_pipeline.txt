@@ -1,0 +1,18 @@
+# 05-query-processing/mongo/01_planner_and_pipeline.js — chạy lúc 17:24:05 1/11/2026 (6262 ms)
+
+==== 1.1 Nạp 50.000 đơn hàng vào exp_qp_stats ====
+
+==== 1.2 Query Planner: Đua nhiều Plan ứng viên (allPlansExecution) & lưu Plan Cache ====
+  Winning Plan:  {"stage":"FETCH","inputStage":{"stage":"IXSCAN","keyPattern":{"shopId":1,"status":1,"total":-1},"indexName":"ix_shop_status_total","isMultiKey":false,"multiKeyPaths":{"shopId":[],"status":[],"total":[]},"isUnique":false,"isSparse":false,"isPartial":false,"indexVersion":2,"direction":"forward","indexBounds":{"shopId":["[10, 10]"],"status":["[\"DELIVERED\", \"DELIVERED\"]"],"total":["[MaxKey, MinKey]"]}}}
+  Số Rejected Plans bị loại sau khi chạy thử: 2
+    Ứng viên #1: score=2.9903 | keysExamined=100 | docsExamined=100 | stage=FETCH
+    Ứng viên #2: score=1.0001 | keysExamined=100 | docsExamined=100 | stage=SORT
+    Ứng viên #3: score=1.0001 | keysExamined=101 | docsExamined=101 | stage=SORT
+  Số mục trong Plan Cache của exp_qp_stats: 1
+    Cache entry[0]: works=101 | isActive=false
+
+==== 1.3 Tối ưu Aggregation Pipeline: thứ tự đặt $match và gộp $sort + $limit ====
+Pipeline A [Chưa tối ưu: tính toán trước, lọc sau]       rows=    100   avg=    86.20 ms
+Pipeline B [Đã tối ưu: đẩy $match lên đầu -> IXSCAN]     rows=    100   avg=     3.40 ms
+Pipeline C [$sort 50.000 docs không có $limit]           rows=     10   avg=   338.80 ms
+Pipeline D [$sort + $limit 10 (Top-K heap sort)]         rows=     10   avg=    15.80 ms

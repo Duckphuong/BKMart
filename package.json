@@ -12,6 +12,7 @@
     "db:down": "docker compose down",
     "db:schema": "npm run schema -w database/seed",
     "db:seed": "npm run seed -w database/seed",
+    "db:big": "npm run big -w database/seed",
     "db:reset": "npm run db:schema && npm run db:seed",
     "dev:backend": "npm run dev -w backend",
     "smoke": "npm run smoke -w backend",

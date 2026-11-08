@@ -5,8 +5,8 @@ import { execFileSync } from "node:child_process";
 import { config } from "./config.js";
 
 const { user, password } = config.oracle;
-const ORACLE_FILES = ["00_drop_all", "01_schema", "02_base_indexes"];
-const MONGO_FILES = ["01_collections"];
+const ORACLE_FILES = ["00_drop_all", "01_schema", "02_base_indexes", "12_search_indexes"];
+const MONGO_FILES = ["01_collections", "02_search_indexes"];
 
 function run(args, input) {
   execFileSync("docker", args, { input, stdio: ["pipe", "inherit", "inherit"] });

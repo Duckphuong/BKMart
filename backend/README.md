@@ -140,6 +140,10 @@ Không đưa thẳng `req.body` / `req.query` vào filter. Hãy lấy từng tr�
 | GET | `/api/admin/storage/backups` | ADMIN | Lịch sử sao lưu (Mongo `backup_logs`) | TV1 · topic 06 |
 | POST | `/api/admin/storage/backups` | ADMIN | `{ type: oracle-datapump\|mongodump }`, trả 202, chạy nền bằng `docker exec`; 409 nếu đang chạy | TV1 · topic 06 |
 | GET | `/api/admin/storage/flashback` | ADMIN | `?table=ORDERS&minutesAgo=10`, đếm dòng hiện tại và `AS OF TIMESTAMP` | TV1 · topic 06 |
+| GET | `/api/products` | public | `?q=&categoryId=&minPrice=&maxPrice=&minRating=&inStock=1&sort=&page=` tìm kiếm & lọc sản phẩm (Oracle + Mongo Text Index) | TV2 · F3 |
+| GET | `/api/products/:id` | public | Chi tiết sản phẩm (Oracle `PRODUCTS` + `SHOPS`) + `details` (Mongo `product_details`) + `reviewSummary` + `reviewEligibility` | TV2 · F4 |
+| GET | `/api/products/:id/reviews` | public | `?rating=&page=` danh sách review + phân bố 1..5 sao bằng `$group` | TV2 · F4 |
+| POST | `/api/products/:id/reviews` | BUYER | `{ rating, comment, images?, orderId? }`, chỉ người có đơn `DELIVERED` chứa SP; cập nhật `rating_avg`/`rating_count` | TV2 · F4 |
 
 Body của POST/PUT `/api/seller/products`:
 

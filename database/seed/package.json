@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "schema": "node schema.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "big": "node big.js"
   },
   "dependencies": {
     "@faker-js/faker": "^9.2.0",

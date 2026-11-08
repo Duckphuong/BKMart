@@ -1,0 +1,6 @@
+label,dbms,query,index,runs,rows,avgMs,p50Ms,p95Ms,minMs,maxMs
+[Oracle] Q1: UPPER(name) LIKE 'LAPTOP%' (Function-Based),Oracle,Q1_upper_name,IX_PRODUCTS_UPPER_NAME,5,99,2.61,2.7,3.64,1.96,3.64
+[Oracle] Q2: Lọc category+status+price + sort sold DESC (ESR),Oracle,Q2_esr_filter_sort,IX_PRODUCTS_CAT_STATUS_SOLD,5,20,0.95,0.79,1.68,0.69,1.68
+"[Oracle] Q3: Covering Scan (category_id, status, sold_count, price)",Oracle,Q3_covering_scan,IX_PRODUCTS_CAT_STATUS_SOLD,5,52,1.04,1.06,1.12,0.94,1.12
+[Mongo]  Q4: Text Index $text search 'cotton' trên product_details,MongoDB,Q4_text_search,ix_details_text,5,93,3.65,4.11,4.92,1.75,4.92
+[Mongo]  Q5: Compound ESR Index danh sách review theo sao + ngày,MongoDB,Q5_reviews_esr,ix_reviews_prod_rating_date,5,2,1.72,1.75,2.39,0.93,2.39
