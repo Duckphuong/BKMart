@@ -1,0 +1,6 @@
+# 02-indexing/mongo/03_write_overhead.js — chạy lúc 17:10:56 1/11/2026 (9478 ms)
+
+==== 3.1 So sánh INSERT 100.000 docs & UPDATE 20.000 docs với 0, 3 và 6 index phụ ====
+0 index phụ (chỉ có _id)               INSERT 100k=  1098 ms | UPDATE 20k=   322 ms | Disk= 5624.0 KB | Index=  2708.0 KB
+3 index phụ (shop + ESR + name)        INSERT 100k=  1757 ms | UPDATE 20k=   491 ms | Disk= 6020.0 KB | Index= 12304.0 KB
+6 index phụ (+ 1 _id = 7 index)        INSERT 100k=  2912 ms | UPDATE 20k=   793 ms | Disk= 5860.0 KB | Index= 23104.0 KB

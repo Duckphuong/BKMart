@@ -1,0 +1,33 @@
+# 02-indexing/mongo/02_specialized_indexes.js — chạy lúc 17:10:46 1/11/2026 (6817 ms)
+
+==== 2.1 Nạp 100.000 document vào exp_idx_special ====
+
+==== 2.2 Q4: Partial Index (chỉ đánh index cho 5% đơn PENDING) vs Full Index ====
+  Dung lượng ix_exp_full_status (100% docs):        892.0 KB
+  Dung lượng ix_exp_partial_pending (5% docs):       64.0 KB
+Q4 [Partial Index status='PENDING' (5.000 docs)]       rows=   5000   avg=    25.20 ms
+  [Plan] Q4 Partial Index                     stages=PROJECTION_COVERED <- IXSCAN       time=  2ms  keys=  5000  docs=     0
+
+==== 2.3 Q5: Wildcard Index trên thuộc tính động (attributes.$**) ====
+Q5 [Chưa có Wildcard Index] lọc attributes.brand+ram   rows=   5000   avg=    43.40 ms
+  [Plan] Q5 chưa có index                     stages=COLLSCAN                           time= 34ms  keys=     0  docs=100000
+Q5 [Có Wildcard Index attributes.$**]                  rows=   5000   avg=    19.00 ms
+  [Plan] Q5 có Wildcard Index                 stages=FETCH <- IXSCAN                    time= 20ms  keys= 20000  docs= 20000
+
+==== 2.4 Q6a: Multikey Index trên mảng tags ====
+Q6a [Chưa có Multikey Index] tags='waterproof'         rows=   4000   avg=    44.80 ms
+Q6a [Có Multikey Index {tags: 1}] tags='waterproof'    rows=   4000   avg=     1.80 ms
+  [Plan] Q6a Multikey Index                   stages=FETCH <- IXSCAN                    time=  4ms  keys=  4000  docs=  4000
+
+==== 2.5 Q6b: Text Index tìm kiếm toàn văn trên description vs Regex %...% ====
+Q6b [Regex /chong nuoc/] COLLSCAN toàn bộ 100k docs    rows=   4000   avg=    46.00 ms
+Q6b [Text Index $text: '"chong nuoc"' (phrase)]        rows=   4000   avg=    13.00 ms
+  [Plan] Q6b Text Index                       stages=TEXT_MATCH <- FETCH <- OR <- IXSCAN <- IXSCAN time= 14ms  keys=  8000  docs=  4000
+
+==== 2.6 TTL Index: tự động xóa giỏ hàng / log quá hạn (30 ngày) ====
+exp_idx_special: data=29271.1 KB | storage=5440.0 KB | totalIndexSize=17224.0 KB
+  - _id_                           2704.0 KB
+  - ix_exp_wildcard_attrs          1512.0 KB
+  - ix_exp_multikey_tags            956.0 KB
+  - ix_exp_text_desc              11084.0 KB
+  - ix_exp_ttl_updated              968.0 KB

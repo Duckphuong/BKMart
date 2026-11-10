@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useFetch } from "../hooks/useFetch";
-import { Loading, ErrorBox, ProductGridSkeleton } from "../components/States";
+import { Loading, ErrorBox, EmptyState, ProductGridSkeleton } from "../components/States";
+import ProductCard from "../components/ProductCard";
+import Pagination from "../components/Pagination";
 import Todo from "../components/Todo";
 import Icon from "../components/Icon";
 import "./HomePage.css";
@@ -11,6 +14,13 @@ const TILE_TONES = ["#e8f1fd", "#fdece7", "#e3f5ec", "#f1ebfb", "#fdf3e1", "#fbe
 
 export default function HomePage() {
   const { data: tree, loading, error, reload } = useFetch(() => api.get("/categories"), []);
+  const [page, setPage] = useState(1);
+  const {
+    data: productsData,
+    loading: productsLoading,
+    error: productsError,
+    reload: reloadProducts,
+  } = useFetch(() => api.get("/products", { sort: "popular", page, pageSize: 18 }), [page]);
 
   return (
     <div className="container page">
@@ -61,11 +71,26 @@ export default function HomePage() {
       </section>
 
       <section className="card">
-        <div className="card-title">Gợi ý hôm nay</div>
-        <Todo owner="TV2" feature="F3 · Danh sách sản phẩm" api={["GET /api/products?sort=popular&page=1"]}>
-          Thay khung xương bên dưới bằng lưới <code>&lt;ProductCard&gt;</code> lấy từ API danh sách sản phẩm.
-        </Todo>
-        <div style={{ marginTop: 12 }}><ProductGridSkeleton count={6} /></div>
+        <div className="row" style={{ marginBottom: 12 }}>
+          <div className="card-title" style={{ marginBottom: 0 }}>Gợi ý hôm nay</div>
+          <span className="spacer" />
+          <Link to="/search?sort=popular" className="muted">Tìm kiếm nâng cao ›</Link>
+        </div>
+        {productsLoading && <ProductGridSkeleton count={12} />}
+        {productsError && <ErrorBox error={productsError} onRetry={reloadProducts} />}
+        {productsData && productsData.items.length === 0 && (
+          <EmptyState title="Chưa có sản phẩm nào" />
+        )}
+        {productsData && productsData.items.length > 0 && (
+          <>
+            <div className="grid-products">
+              {productsData.items.map((p) => (
+                <ProductCard key={p.productId} product={p} />
+              ))}
+            </div>
+            <Pagination page={productsData.page} totalPages={productsData.totalPages} onChange={setPage} />
+          </>
+        )}
       </section>
     </div>
   );

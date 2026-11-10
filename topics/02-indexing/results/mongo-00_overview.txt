@@ -1,0 +1,23 @@
+# 02-indexing/mongo/00_overview.js — chạy lúc 17:10:36 1/11/2026 (643 ms)
+
+==== 0.1 Danh sách index và dung lượng trên từng collection của BKMart ====
+
+[product_details] docs=2000 | data(BSON)=1824.2 KB | disk=436.0 KB | totalIndexSize=2124.0 KB
+  - _id_                         key={"_id":1}                                  size=  64.0 KB  
+  - uq_productId                 key={"productId":1}                            size= 108.0 KB  UNIQUE
+  - ix_details_text              key={"_fts":"text","_ftsx":1}                  size=1804.0 KB  TEXT(weights={"attributes.brand":5,"description":1,"tags":10}, lang=none)
+  - ix_details_tags              key={"tags":1}                                 size= 148.0 KB  
+
+[reviews] docs=3503 | data(BSON)=810.3 KB | disk=248.0 KB | totalIndexSize=660.0 KB
+  - _id_                         key={"_id":1}                                  size= 100.0 KB  
+  - uq_order_product             key={"orderId":1,"productId":1}                size= 184.0 KB  UNIQUE
+  - ix_reviews_prod_rating_date  key={"productId":1,"rating":1,"createdAt":-1}  size= 136.0 KB  
+  - ix_reviews_prod_date         key={"productId":1,"createdAt":-1}             size= 124.0 KB  
+  - ix_reviews_user_prod_order   key={"userId":1,"productId":1,"orderId":1}     size= 116.0 KB  
+
+[carts] docs=120 | data(BSON)=33.7 KB | disk=24.0 KB | totalIndexSize=44.0 KB
+  - _id_                         key={"_id":1}                                  size=  20.0 KB  
+  - uq_userId                    key={"userId":1}                               size=  24.0 KB  UNIQUE
+
+[activity_logs] docs=3000 | data(BSON)=290.3 KB | disk=112.0 KB | totalIndexSize=92.0 KB
+  - _id_                         key={"_id":1}                                  size=  92.0 KB  

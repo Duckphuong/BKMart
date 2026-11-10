@@ -1,0 +1,75 @@
+# 02-indexing/oracle/00_overview.sql — chạy lúc 17:12:36 1/11/2026 (1283 ms)
+
+==== 0.1 Danh sach cac index cua ung dung BKMart (PK, UNIQUE, FK, Search) ====
+
+TABLE_NAME	       INDEX_NAME		    INDEX_TYPE		   UNIQUENESS	  BLEVEL LEAF_BLOCKS DISTINCT_KEYS  CLUST_FAC
+---------------------- ---------------------------- ---------------------- ---------- ---------- ----------- ------------- ----------
+CATEGORIES	       IX_CATEGORIES_PARENT	    NORMAL		   NONUNIQUE	       0	   1		 8	    1
+CATEGORIES	       SYS_C008736		    NORMAL		   UNIQUE	       0	   1		27	    1
+CATEGORIES	       UQ_CATEGORIES_SLUG	    NORMAL		   UNIQUE	       0	   1		27	    1
+FLASH_SALES	       IX_FLASH_PRODUCT 	    NORMAL		   NONUNIQUE	       0	   1		 6	    1
+FLASH_SALES	       SYS_C008804		    NORMAL		   UNIQUE	       0	   1		 6	    1
+FLASH_SALE_PURCHASES   IX_FSP_ORDER		    NORMAL		   NONUNIQUE	       0	   0		 0	    0
+FLASH_SALE_PURCHASES   IX_FSP_USER		    NORMAL		   NONUNIQUE	       0	   0		 0	    0
+FLASH_SALE_PURCHASES   PK_FLASH_PURCHASES	    NORMAL		   UNIQUE	       0	   0		 0	    0
+ORDERS		       IX_ORDERS_BUYER		    NORMAL		   NONUNIQUE	       1	  15	       450	 4695
+ORDERS		       IX_ORDERS_BUYER_STATUS	    NORMAL		   NONUNIQUE	       1	  27	      5000	 4765
+ORDERS		       IX_ORDERS_SHOP		    NORMAL		   NONUNIQUE	       1	  15		50	 3120
+ORDERS		       IX_ORDERS_VOUCHER	    NORMAL		   NONUNIQUE	       1	   3		17	  383
+ORDERS		       SYS_C008790		    NORMAL		   UNIQUE	       1	   9	      5000	  102
+ORDER_ITEMS	       IX_ORDER_ITEMS_FLASH	    NORMAL		   NONUNIQUE	       0	   0		 0	    0
+ORDER_ITEMS	       IX_ORDER_ITEMS_PROD	    NORMAL		   NONUNIQUE	       1	  18	      1905	 7372
+ORDER_ITEMS	       PK_ORDER_ITEMS		    NORMAL		   UNIQUE	       1	  19	      7640	   83
+PAYMENTS	       SYS_C008833		    NORMAL		   UNIQUE	       1	   9	      5000	   27
+PAYMENTS	       UQ_PAYMENTS_ORDER	    NORMAL		   UNIQUE	       1	   9	      5000	   27
+PRODUCTS	       IX_PRODUCTS_CATEGORY	    NORMAL		   NONUNIQUE	       1	   4		19	  252
+PRODUCTS	       IX_PRODUCTS_CAT_STATUS_SOLD  FUNCTION-BASED NORMAL  NONUNIQUE	       1	  11	      1966	 1793
+PRODUCTS	       IX_PRODUCTS_SHOP 	    NORMAL		   NONUNIQUE	       1	   4		50	   60
+PRODUCTS	       IX_PRODUCTS_STATUS_CREATED   FUNCTION-BASED NORMAL  NONUNIQUE	       1	  13	      2000	 1241
+PRODUCTS	       IX_PRODUCTS_STATUS_PRICE     NORMAL		   NONUNIQUE	       1	   8	      2000	 1891
+PRODUCTS	       IX_PRODUCTS_UPPER_NAME	    FUNCTION-BASED NORMAL  NONUNIQUE	       1	  18	      1149	 1724
+PRODUCTS	       SYS_C008756		    NORMAL		   UNIQUE	       1	   4	      2000	   41
+SHOPS		       SYS_C008729		    NORMAL		   UNIQUE	       0	   1		50	    2
+SHOPS		       UQ_SHOPS_NAME		    NORMAL		   UNIQUE	       0	   1		50	   13
+SHOPS		       UQ_SHOPS_OWNER		    NORMAL		   UNIQUE	       0	   1		50	    2
+USERS		       SYS_C008721		    NORMAL		   UNIQUE	       0	   1	       551	   11
+USERS		       UQ_USERS_EMAIL		    NORMAL		   UNIQUE	       1	   3	       551	  104
+VOUCHERS	       IX_VOUCHERS_SHOP 	    NORMAL		   NONUNIQUE	       0	   1		10	    1
+VOUCHERS	       SYS_C008772		    NORMAL		   UNIQUE	       0	   1		17	    1
+VOUCHERS	       UQ_VOUCHERS_CODE 	    NORMAL		   UNIQUE	       0	   1		17	    1
+
+==== 0.2 Chi tiet cot trong tung index tren bang PRODUCTS, ORDERS, ORDER_ITEMS ====
+
+TABLE_NAME	       INDEX_NAME		    COLUMNS
+---------------------- ---------------------------- ----------------------------------------------------
+ORDERS		       IX_ORDERS_BUYER		    BUYER_ID
+ORDERS		       IX_ORDERS_BUYER_STATUS	    BUYER_ID, STATUS, ORDER_ID
+ORDERS		       IX_ORDERS_SHOP		    SHOP_ID
+ORDERS		       IX_ORDERS_VOUCHER	    VOUCHER_ID
+ORDERS		       SYS_C008790		    ORDER_ID
+ORDER_ITEMS	       IX_ORDER_ITEMS_FLASH	    FLASH_SALE_ID
+ORDER_ITEMS	       IX_ORDER_ITEMS_PROD	    PRODUCT_ID
+ORDER_ITEMS	       PK_ORDER_ITEMS		    ORDER_ID, PRODUCT_ID
+PRODUCTS	       IX_PRODUCTS_CATEGORY	    CATEGORY_ID
+PRODUCTS	       IX_PRODUCTS_CAT_STATUS_SOLD  CATEGORY_ID, STATUS, SYS_NC00014$ DESC, PRICE
+PRODUCTS	       IX_PRODUCTS_SHOP 	    SHOP_ID
+PRODUCTS	       IX_PRODUCTS_STATUS_CREATED   STATUS, SYS_NC00015$ DESC, SYS_NC00016$ DESC
+PRODUCTS	       IX_PRODUCTS_STATUS_PRICE     STATUS, PRICE, PRODUCT_ID
+PRODUCTS	       IX_PRODUCTS_UPPER_NAME	    SYS_NC00017$
+PRODUCTS	       SYS_C008756		    PRODUCT_ID
+
+==== 0.2b Bieu thuc cua cac Function-Based / DESC Index (USER_IND_EXPRESSIONS) ====
+
+TABLE_NAME	       INDEX_NAME			   POS COLUMN_EXPRESSION
+---------------------- ---------------------------- ---------- ---------------------------------------------
+PRODUCTS	       IX_PRODUCTS_CAT_STATUS_SOLD	     3 "SOLD_COUNT"
+PRODUCTS	       IX_PRODUCTS_STATUS_CREATED	     2 "CREATED_AT"
+PRODUCTS	       IX_PRODUCTS_STATUS_CREATED	     3 "PRODUCT_ID"
+PRODUCTS	       IX_PRODUCTS_UPPER_NAME		     1 UPPER("NAME")
+
+==== 0.3 So sanh dung luong TABLE vs INDEX cua ung dung BKMart ====
+
+SEGMENT_TYPE   SEGMENT_COUNT TOTAL_BLOCKS   TOTAL_KB
+-------------- ------------- ------------ ----------
+INDEX			  30	      464	3712
+TABLE			   9	      312	2496

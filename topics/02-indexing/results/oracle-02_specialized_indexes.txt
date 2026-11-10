@@ -1,0 +1,77 @@
+# 02-indexing/oracle/02_specialized_indexes.sql — chạy lúc 17:10:21 1/11/2026 (3122 ms)
+
+==== 2.1 Tao bang EXP_IDX_SPECIAL (100000 dong: status, payment_method, region, description, attrs JSON) ====
+
+==== 2.2 Q4a: Loc ket hop nhieu cot it gia tri (Bitmap Index vs B-Tree) ====
+Q4a [Chua co index] 3 dieu kien cardinality thap       rows=   6666   avg=     5.38 ms
+Q4a [3 B-Tree index rieng le]			       rows=   6666   avg=    14.74 ms
+
+SEGMENT_NAME															   BTREE_KB
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+IX_EXP_BT_PAY															       2048
+IX_EXP_BT_REGION														       2048
+IX_EXP_BT_STATUS														       3072
+Q4a [3 Bitmap Index -> BITMAP AND]		       rows=   6666   avg=     0.23 ms
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1208333405
+
+-------------------------------------------------------------------------
+| Id  | Operation			| Name		   | Cost (%CPU)|
+-------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		|		   |   207   (1)|
+|   1 |  VIEW				| index$_join$_001 |   207   (1)|
+|   2 |   HASH JOIN			|		   |		|
+|   3 |    HASH JOIN			|		   |		|
+|   4 |     HASH JOIN			|		   |		|
+|   5 |      BITMAP CONVERSION TO ROWIDS|		   |	 3   (0)|
+|   6 |       BITMAP INDEX SINGLE VALUE | BIX_EXP_REGION   |		|
+|   7 |      BITMAP CONVERSION TO ROWIDS|		   |	 3   (0)|
+|   8 |       BITMAP INDEX SINGLE VALUE | BIX_EXP_PAY	   |		|
+|   9 |     BITMAP CONVERSION TO ROWIDS |		   |	 6   (0)|
+|  10 |      BITMAP INDEX SINGLE VALUE	| BIX_EXP_STATUS   |		|
+|  11 |    INDEX FAST FULL SCAN 	| SYS_C008877	   |   235   (0)|
+-------------------------------------------------------------------------
+
+SEGMENT_NAME															  BITMAP_KB
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+BIX_EXP_PAY																128
+BIX_EXP_REGION																128
+BIX_EXP_STATUS																128
+
+==== 2.3 Q4b: Filtered Function-Based Index (tuong duong Partial Index cua MongoDB) ====
+Q4b [Filtered Index chi luu PENDING (5%)]	       rows=   5000   avg=     0.09 ms
+
+SEGMENT_NAME															     BLOCKS    SIZE_KB
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ----------
+IX_EXP_FULL_STATUS															384	  3072
+IX_EXP_PARTIAL_PENDING															 16	   128
+
+==== 2.4 Q5: Tim kiem tren thuoc tinh JSON (Function-Based JSON Index vs Wildcard MongoDB) ====
+Q5 [Chua co JSON index] JSON_VALUE brand+ram	       rows=   5000   avg=    19.66 ms
+Q5 [Co Function-Based JSON Index (brand, ram)]	       rows=   5000   avg=     0.14 ms
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 1611311307
+
+---------------------------------------------------------------------
+| Id  | Operation	       | Name		       | Cost (%CPU)|
+---------------------------------------------------------------------
+|   0 | SELECT STATEMENT       |		       |   205	 (1)|
+|   1 |  VIEW		       | index$_join$_001      |   205	 (1)|
+|   2 |   HASH JOIN	       |		       |	    |
+|   3 |    INDEX RANGE SCAN    | IX_EXP_JSON_BRAND_RAM |    16	 (0)|
+|   4 |    INDEX FAST FULL SCAN| SYS_C008877	       |   235	 (0)|
+---------------------------------------------------------------------
+
+==== 2.5 Q6: Tim kiem tu khoa giua chuoi LIKE '%...%' vs JSON/Tag Index ====
+Q6 [LIKE %chong nuoc% tren description] FULL SCAN      rows=   4000   avg=    25.95 ms
+Q6 [Tra qua JSON tag index = waterproof] RANGE SCAN    rows=   4000   avg=     0.11 ms
+
+SEGMENT_NAME															    SIZE_KB
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+EXP_IDX_SPECIAL 														      22528
+IX_EXP_JSON_BRAND_RAM														       3072
+IX_EXP_JSON_TAG 														       3072

@@ -1,0 +1,18 @@
+# 05-query-processing/mongo/02_lookup_vs_embedding.js — chạy lúc 17:22:20 1/11/2026 (30303 ms)
+
+==== 2.1 Nạp dữ liệu: 500 shop, 50.000 đơn hàng, 100.000 chi tiết đơn (Chuẩn hóa vs Nhúng) ====
+
+==== 2.2 Kịch bản A (OLTP): Lấy đơn hàng + sản phẩm + shop của 1 khách hàng (buyerId = 42 -> 20 đơn) ====
+Kịch bản A [1. Mongo $lookup CHƯA có index orderId]      rows=     20   avg=   822.00 ms
+Kịch bản A [2. Mongo $lookup CÓ index orderId]           rows=     20   avg=     3.80 ms
+Kịch bản A [3. Mongo Embedded (nhúng sẵn items+shop)]    rows=     20   avg=     2.20 ms
+
+==== 2.3 Kịch bản B (OLAP): Tính tổng doanh thu theo thành phố trên toàn bộ 50.000 đơn + 100.000 items ====
+Kịch bản B [Mongo $lookup trên 50.000 đơn + $unwind]     rows=      3   avg=  2495.00 ms
+Kịch bản B [Mongo Embedded + $unwind + $group]           rows=      3   avg=    88.40 ms
+
+==== 2.4 So sánh dung lượng Chuẩn hóa (3 collection) vs Nhúng (1 collection) ====
+  exp_qp_shops               docs=   500 | BSON=    27.9 KB | Disk=   28.0 KB | Index=   28.0 KB
+  exp_qp_orders              docs= 50000 | BSON=  4443.4 KB | Disk= 1968.0 KB | Index= 1972.0 KB
+  exp_qp_items               docs=100000 | BSON= 11903.2 KB | Disk= 3908.0 KB | Index= 3340.0 KB
+  exp_qp_orders_embedded     docs= 50000 | BSON= 16742.9 KB | Disk= 4332.0 KB | Index= 1688.0 KB
