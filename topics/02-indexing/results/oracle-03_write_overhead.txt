@@ -1,0 +1,7 @@
+# 02-indexing/oracle/03_write_overhead.sql — chạy lúc 17:10:35 1/11/2026 (13927 ms)
+
+==== 3.1 So sanh INSERT 100.000 dong va UPDATE 20.000 dong voi 0, 3 va 6 index phu ====
+0 index phu (chi co PK) 	       INSERT 100k=   287 ms | UPDATE 20k=    60 ms | Table=10240.0 KB | Index=  2048.0 KB
+3 index phu (FK + ESR + UPPER)	       INSERT 100k=  1544 ms | UPDATE 20k=   347 ms | Table=10240.0 KB | Index= 21504.0 KB
+6 index phu (+ 1 PK = 7 index)	       INSERT 100k=  3586 ms | UPDATE 20k=  1152 ms | Table=10240.0 KB | Index= 37888.0 KB
+6 B-Tree + 1 Bitmap Index (status)     INSERT 100k=  3415 ms | UPDATE 20k=  1401 ms | Table=10240.0 KB | Index= 38016.0 KB

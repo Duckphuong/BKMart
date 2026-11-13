@@ -353,5 +353,79 @@ await check("F5 DELETE item -> 204, cart và sản phẩm test được dọn s�
   expect(productRemoved.status === 204, `dọn sản phẩm: ${productRemoved.status} ${JSON.stringify(productRemoved.data)}`);
 });
 
+// ===== TV2 · F3 + F4 =====
+let activeProductId;
+await check("F3 GET /products: phân trang + sắp xếp bán chạy (popular)", async () => {
+  const r = await call("GET", "/products?sort=popular&pageSize=10");
+  expect(r.status === 200 && r.data.items.length === 10 && r.data.total > 1000, `${r.status} total=${r.data?.total}`);
+  expect(r.data.items[0].soldCount >= r.data.items[9].soldCount, "sort popular sai");
+  activeProductId = r.data.items[0].productId;
+});
+
+await check("F3 GET /products: lọc danh mục cha tự lấy sản phẩm của mọi danh mục con", async () => {
+  const rootCatId = laptopCat.breadcrumb[0].id;
+  const rRoot = await call("GET", `/products?categoryId=${rootCatId}&pageSize=5`);
+  const rChild = await call("GET", `/products?categoryId=${laptopCat.id}&pageSize=5`);
+  expect(rRoot.status === 200 && rChild.status === 200, "status lỗi");
+  expect(rRoot.data.total >= rChild.data.total && rChild.data.total > 0, `root=${rRoot.data.total}, child=${rChild.data.total}`);
+});
+
+await check("F3 GET /products: lọc kết hợp (q + minPrice + maxPrice + minRating + inStock + sort=priceAsc)", async () => {
+  const r = await call("GET", "/products?q=laptop&minPrice=100000&maxPrice=50000000&minRating=3&inStock=1&sort=priceAsc&pageSize=20");
+  expect(r.status === 200 && r.data.items.length > 0, `${r.status} count=${r.data?.items?.length}`);
+  for (let i = 0; i < r.data.items.length; i++) {
+    const p = r.data.items[i];
+    expect(p.price >= 100000 && p.price <= 50000000 && p.ratingAvg >= 3 && p.stock > 0, `sản phẩm không thỏa lọc: ${JSON.stringify(p)}`);
+    if (i > 0) expect(p.price >= r.data.items[i - 1].price, "sort priceAsc sai");
+  }
+});
+
+await check("F4 GET /products/:id: trả thông tin sản phẩm (Oracle) + details (Mongo) + shop + breadcrumb + reviewSummary", async () => {
+  const r = await call("GET", `/products/${activeProductId}`, { token: buyerToken });
+  expect(r.status === 200 && r.data.productId === activeProductId && r.data.shop?.id && r.data.details, `${r.status}`);
+  expect(Array.isArray(r.data.breadcrumb) && r.data.breadcrumb.length >= 1, "thiếu breadcrumb");
+  expect(r.data.reviewSummary && typeof r.data.reviewSummary.distribution === "object", "thiếu reviewSummary");
+});
+
+await check("F4 GET /products/:id/reviews: trả danh sách đánh giá + phân bố 1..5 sao ($group)", async () => {
+  const r = await call("GET", `/products/${activeProductId}/reviews?pageSize=5`);
+  expect(r.status === 200 && Array.isArray(r.data.items) && r.data.summary?.distribution, `${r.status}`);
+  const distSum = Object.values(r.data.summary.distribution).reduce((a, b) => a + b, 0);
+  expect(distSum === r.data.summary.ratingCount, `distSum=${distSum} != ratingCount=${r.data.summary.ratingCount}`);
+});
+
+await check("F4 POST /products/:id/reviews: người chưa từng mua sản phẩm bị chặn 403", async () => {
+  const freshEmail = `noreview${Date.now()}@test.vn`;
+  const freshUser = await call("POST", "/auth/register", { body: { email: freshEmail, password: "123456", fullName: "Chưa Mua Hàng" } });
+  const r = await call("POST", `/products/${activeProductId}/reviews`, {
+    token: freshUser.data.token,
+    body: { rating: 5, comment: "Đánh giá khi chưa mua hàng phải bị chặn" },
+  });
+  expect(r.status === 403, `status=${r.status} ${JSON.stringify(r.data)}`);
+});
+
+await check("F4 POST /products/:id/reviews: người mua có đơn DELIVERED gửi đánh giá -> 201, đánh giá trùng đơn -> 409", async () => {
+  let targetProduct = null;
+  for (let pid = 1; pid <= 100; pid++) {
+    const r = await call("GET", `/products/${pid}`, { token: buyerToken });
+    if (r.status === 200 && r.data.reviewEligibility?.canReview) {
+      targetProduct = r.data;
+      break;
+    }
+  }
+  expect(Boolean(targetProduct), "buyer1 không còn đơn DELIVERED nào chưa review trong 100 sản phẩm đầu");
+  const orderId = targetProduct.reviewEligibility.eligibleOrderIds[0];
+  const postRes = await call("POST", `/products/${targetProduct.productId}/reviews`, {
+    token: buyerToken,
+    body: { rating: 5, comment: "Sản phẩm rất tốt, giao hàng nhanh đúng hẹn!", orderId },
+  });
+  expect(postRes.status === 201 && postRes.data.summary.ratingCount >= 1, `${postRes.status} ${JSON.stringify(postRes.data)}`);
+  const dupRes = await call("POST", `/products/${targetProduct.productId}/reviews`, {
+    token: buyerToken,
+    body: { rating: 4, comment: "Đánh giá trùng cùng đơn hàng phải báo 409", orderId },
+  });
+  expect(dupRes.status === 409, `trùng đơn: ${dupRes.status}`);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
