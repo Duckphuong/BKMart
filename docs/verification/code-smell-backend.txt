@@ -1,0 +1,5 @@
+Read-only large-cart repository check, final code
+Oracle test connection: localhost:1522/FREEPDB1
+Requested IDs: 12000; JSON characters: 60895
+PASS cart.repository.findProducts returned 2004 real product rows with CLOB bind; no ORA-01460.
+Current extra seller1 fixture rows: [{"PRODUCT_ID":2017,"NAME":"Tai nghe BK Audio · QA 1794574756400"}]

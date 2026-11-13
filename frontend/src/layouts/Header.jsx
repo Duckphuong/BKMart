@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
@@ -14,29 +14,35 @@ export default function Header() {
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get("q") || "");
   const [cartCount, setCartCount] = useState(0);
+  const cartRequest = useRef(0);
 
   const loadCartCount = useCallback(async () => {
+    const sequence = ++cartRequest.current;
     if (!user) {
       setCartCount(0);
       return;
     }
     try {
       const cart = await api.get("/cart");
-      setCartCount(Number(cart?.summary?.itemCount) || 0);
+      if (sequence === cartRequest.current) setCartCount(Number(cart?.summary?.itemCount) || 0);
     } catch {
       // Badge là thông tin phụ; trang giỏ hàng sẽ hiển thị lỗi đầy đủ nếu API lỗi.
-      setCartCount(0);
+      if (sequence === cartRequest.current) setCartCount(0);
     }
   }, [user]);
 
   useEffect(() => {
     loadCartCount();
+    return () => { cartRequest.current += 1; };
   }, [loadCartCount, location.pathname]);
 
   useEffect(() => {
     const update = (event) => {
       const count = Number(event.detail?.count);
-      if (Number.isFinite(count) && count >= 0) setCartCount(count);
+      if (Number.isFinite(count) && count >= 0) {
+        cartRequest.current += 1;
+        setCartCount(count);
+      }
       else loadCartCount();
     };
     window.addEventListener("bkmart:cart-updated", update);

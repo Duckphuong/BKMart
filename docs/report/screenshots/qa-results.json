@@ -1,0 +1,340 @@
+{
+  "capturedAt": "2026-11-13T13:07:47.490Z",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "apiUrl": "http://localhost:4001/api",
+  "uiUrl": "http://localhost:5174",
+  "isolation": {
+    "oracle": "bkmart-verify-oracle:1522/FREEPDB1",
+    "mongo": "bkmart-verify-mongo:27018/bkmart_verify_f5f7"
+  },
+  "runId": 1794574756400,
+  "checks": [
+    {
+      "name": "buyer login through the UI",
+      "passed": true
+    },
+    {
+      "name": "product detail adds to Mongo cart through UI",
+      "passed": true
+    },
+    {
+      "name": "two-shop cart and header badge show three units",
+      "passed": true
+    },
+    {
+      "name": "390px layout has no horizontal overflow: F5: giỏ hàng ở màn hình 390px.",
+      "passed": true
+    },
+    {
+      "name": "390px layout has no horizontal overflow: F6: trang thanh toán ở màn hình 390px.",
+      "passed": true
+    },
+    {
+      "name": "real stock-shortage checkout shows 409; no buyer orders and first shop stock unchanged",
+      "passed": true
+    },
+    {
+      "name": "UI checkout creates two orders, navigates to buyer orders and clears purchased cart",
+      "passed": true
+    },
+    {
+      "name": "buyer cancellation through UI restores second shop stock",
+      "passed": true
+    },
+    {
+      "name": "seller UI follows CONFIRMED → SHIPPING → DELIVERED and COD becomes PAID",
+      "passed": true
+    },
+    {
+      "name": "buyer status filter returns only cancelled order",
+      "passed": true
+    },
+    {
+      "name": "inclusive same-day buyer order filters keep both orders",
+      "passed": true
+    },
+    {
+      "name": "representative public, buyer, seller and admin pages rendered without browser JS errors",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-home.png",
+      "caption": "Trang chủ với danh mục và sản phẩm thật từ database QA.",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "capturedAt": "2026-11-13T13:04:46.337Z"
+    },
+    {
+      "file": "02-search.png",
+      "caption": "Tìm kiếm: lọc còn hàng và sắp xếp giá tăng dần.",
+      "route": "/search?sort=priceAsc&inStock=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "capturedAt": "2026-11-13T13:04:46.502Z"
+    },
+    {
+      "file": "04-cart-two-shops.png",
+      "caption": "F5: hai nhóm shop, chọn món, tồn kho và badge 3 món.",
+      "route": "/cart",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true
+    },
+    {
+      "file": "18-mobile-cart.png",
+      "caption": "F5: giỏ hàng ở màn hình 390px.",
+      "route": "/cart",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "file": "05-checkout-two-shops.png",
+      "caption": "F6: thông tin nhận hàng, voucher từng shop, COD và dự kiến hai đơn.",
+      "route": "/checkout",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true
+    },
+    {
+      "file": "19-mobile-checkout.png",
+      "caption": "F6: trang thanh toán ở màn hình 390px.",
+      "route": "/checkout",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "file": "20-checkout-stock-error.png",
+      "caption": "F6: lỗi tồn kho thật ở shop thứ hai; không có đơn nào được tạo.",
+      "route": "/checkout",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true
+    },
+    {
+      "file": "06-buyer-orders-success.png",
+      "caption": "F6/F7: hai đơn PENDING xuất hiện sau khi thanh toán thành công.",
+      "route": "/orders",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true
+    },
+    {
+      "file": "07-order-detail.png",
+      "caption": "F7: chi tiết đơn, snapshot giá, địa chỉ nhận và trạng thái thanh toán.",
+      "route": "/orders",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "capturedAt": "2026-11-13T13:04:47.362Z"
+    },
+    {
+      "file": "08-cancel-confirmation.png",
+      "caption": "F7: xác nhận trước khi hủy đơn PENDING.",
+      "route": "/orders",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "file": "09-buyer-orders-cancelled.png",
+      "caption": "F7: hủy đơn shop thứ hai; đơn shop thứ nhất vẫn PENDING.",
+      "route": "/orders",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true
+    },
+    {
+      "file": "10-seller-orders-pending.png",
+      "caption": "F7 seller: đơn mới thuộc shop hiện trong danh sách và có nút xác nhận.",
+      "route": "/seller/orders",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true
+    },
+    {
+      "file": "11-seller-orders-delivered.png",
+      "caption": "F7 seller: đơn DELIVERED và COD đã thanh toán sau ba bước hợp lệ.",
+      "route": "/seller/orders",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true,
+      "capturedAt": "2026-11-13T13:04:48.144Z"
+    },
+    {
+      "file": "03-product-details.png",
+      "caption": "F4/F7: trang sản phẩm thật và form đánh giá dành cho người mua có đơn DELIVERED.",
+      "route": "/products/2017",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true,
+      "capturedAt": "2026-11-13T13:04:49.233Z"
+    },
+    {
+      "file": "12-seller-products.png",
+      "caption": "F1: danh sách sản phẩm của người bán, tồn kho và trạng thái.",
+      "route": "/seller/products",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "capturedAt": "2026-11-13T13:04:49.472Z"
+    },
+    {
+      "file": "13-seller-product-form.png",
+      "caption": "F1: chỉnh sửa sản phẩm Oracle và thuộc tính linh hoạt MongoDB, không ghi thay đổi.",
+      "route": "/seller/products/2017/edit",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true,
+      "capturedAt": "2026-11-13T13:04:49.652Z"
+    },
+    {
+      "file": "17-account.png",
+      "caption": "F0: thông tin tài khoản QA đã đăng nhập; không có token hay mật khẩu.",
+      "route": "/account",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "capturedAt": "2026-11-13T13:04:49.847Z"
+    },
+    {
+      "file": "14-admin-categories.png",
+      "caption": "F2 admin: cây danh mục, xem dữ liệu; không thay đổi danh mục.",
+      "route": "/admin/categories",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "capturedAt": "2026-11-13T13:07:48.750Z"
+    },
+    {
+      "file": "15-admin-shops.png",
+      "caption": "F2 admin: danh sách shop, trạng thái và thống kê; không khóa shop.",
+      "route": "/admin/shops",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "capturedAt": "2026-11-13T13:07:48.958Z"
+    },
+    {
+      "file": "16-admin-storage.png",
+      "caption": "Admin: trang lưu trữ và lịch sử sao lưu chỉ đọc. Không chạy backup/restore; ẩn mật khẩu trong lệnh mẫu nếu hiển thị.",
+      "route": "/admin/backups",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true,
+      "capturedAt": "2026-11-13T13:07:49.989Z"
+    },
+    {
+      "file": "21-topic03-atomicity.png",
+      "caption": "Topic 03: trình xem HTML hiển thị nguyên văn log Oracle/Mongo trước/sau, không phải ảnh terminal.",
+      "route": "about:blank",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": true,
+      "capturedAt": "2026-11-13T13:07:50.141Z"
+    }
+  ],
+  "fixtures": {
+    "buyerId": 572,
+    "products": [
+      {
+        "productId": 2017,
+        "shopId": 1,
+        "initialStock": 5,
+        "quantity": 2
+      },
+      {
+        "productId": 2018,
+        "shopId": 2,
+        "initialStock": 5,
+        "quantity": 1
+      }
+    ],
+    "checkoutId": "f8c5088f-2af7-49ae-aabc-b3a9cb99d01f",
+    "orderIds": [
+      5023,
+      5024
+    ],
+    "finalOrders": [
+      {
+        "orderId": 5024,
+        "shopId": 2,
+        "status": "CANCELLED",
+        "paymentStatus": "FAILED"
+      },
+      {
+        "orderId": 5023,
+        "shopId": 1,
+        "status": "DELIVERED",
+        "paymentStatus": "PAID"
+      }
+    ],
+    "finalProducts": [
+      {
+        "productId": 2017,
+        "stock": 3,
+        "soldCount": 2
+      },
+      {
+        "productId": 2018,
+        "stock": 5,
+        "soldCount": 0
+      }
+    ]
+  },
+  "browserErrors": [],
+  "status": "passed",
+  "transport": "F5-F7: direct browser HTTP; final admin captures: transparent Node HTTP bridge forwarding actual Vite/API responses",
+  "previousIncompleteRuns": [],
+  "browserVersion": "157.0.8103.78",
+  "finishedAt": "2026-11-13T13:07:50.163Z",
+  "sessionStartedAt": "2026-11-13T12:59:16.400Z"
+}

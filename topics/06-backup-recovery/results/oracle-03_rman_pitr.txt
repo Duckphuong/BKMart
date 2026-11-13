@@ -1,0 +1,84 @@
+# 06-backup-recovery/oracle/03_rman_pitr.sh — chạy lúc 06:42:34 19/10/2026 (151999 ms)
+
+==== 3.1 Kiem tra / bat ARCHIVELOG + Fast Recovery Area ====
+Database dang NOARCHIVELOG -> bat ARCHIVELOG (SHUTDOWN IMMEDIATE / STARTUP MOUNT) ...
+
+LOG_MODE
+------------
+ARCHIVELOG
+
+NAME					   LIMIT_GB
+---------------------------------------- ----------
+/opt/oracle/oradata/fra 			 10
+
+==== 3.2 RMAN: backup toan bo database (nen) + archive log ====
+Starting backup at 19-OCT-26
+piece handle=/opt/oracle/oradata/fra/FREE/backupset/2026_10_19/o1_mf_annnn_TAG20261019T064018_ofbp726g_.bkp tag=TAG20261019T064018 comment=NONE
+Finished backup at 19-OCT-26
+Starting backup at 19-OCT-26
+piece handle=/opt/oracle/oradata/fra/FREE/5A4CDD399CF90FFBE0632600010A057A/backupset/2026_10_19/o1_mf_nnndf_TAG20261019T064019_ofbp73hf_.bkp tag=TAG20261019T064019 comment=NONE
+piece handle=/opt/oracle/oradata/fra/FREE/backupset/2026_10_19/o1_mf_nnndf_TAG20261019T064019_ofbp7wn4_.bkp tag=TAG20261019T064019 comment=NONE
+piece handle=/opt/oracle/oradata/fra/FREE/55E26E818ABB346CE063499B5E643C8D/backupset/2026_10_19/o1_mf_nnndf_TAG20261019T064019_ofbp8on4_.bkp tag=TAG20261019T064019 comment=NONE
+Finished backup at 19-OCT-26
+Starting backup at 19-OCT-26
+piece handle=/opt/oracle/oradata/fra/FREE/backupset/2026_10_19/o1_mf_annnn_TAG20261019T064116_ofbp8wt2_.bkp tag=TAG20261019T064116 comment=NONE
+Finished backup at 19-OCT-26
+piece handle=/opt/oracle/oradata/fra/FREE/autobackup/2026_10_19/o1_mf_s_1247035277_ofbp8y2n_.bkp comment=NONE
+Thoi gian backup RMAN: 65477 ms
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        19-OCT-26       1       1       YES        TAG20261019T064018
+1       B  A  A DISK        19-OCT-26       1       1       YES        TAG20261019T064018
+2       B  F  A DISK        19-OCT-26       1       1       YES        TAG20261019T064019
+2       B  F  A DISK        19-OCT-26       1       1       YES        TAG20261019T064019
+3       B  F  A DISK        19-OCT-26       1       1       YES        TAG20261019T064019
+3       B  F  A DISK        19-OCT-26       1       1       YES        TAG20261019T064019
+4       B  F  A DISK        19-OCT-26       1       1       YES        TAG20261019T064019
+4       B  F  A DISK        19-OCT-26       1       1       YES        TAG20261019T064019
+5       B  A  A DISK        19-OCT-26       1       1       YES        TAG20261019T064116
+5       B  A  A DISK        19-OCT-26       1       1       YES        TAG20261019T064116
+6       B  F  A DISK        19-OCT-26       1       1       NO         TAG20261019T064117
+6       B  F  A DISK        19-OCT-26       1       1       NO         TAG20261019T064117
+
+Dung luong FRA: 667M
+
+==== 3.3 Thao tac hop le SAU backup (van phai giu lai sau khi khoi phuc) ====
+
+SAU_BACKUP
+-----------------------------------------------------------
+products#1 stock = 414
+SCN an toan (ngay truoc su co): 4404827   |  payments = 5000 dong
+
+==== 3.4 SU CO: DROP TABLE payments PURGE ====
+
+BANG_PAYMENTS_CON_KHONG
+-----------------------
+		      0
+
+TRONG_RECYCLE_BIN
+-----------------
+		0
+
+==== 3.5 RMAN Point-in-Time Recovery cho PDB FREEPDB1 ve SCN 4404827 ====
+Statement processed
+Starting restore at 19-OCT-26
+Finished restore at 19-OCT-26
+Starting recover at 19-OCT-26
+media recovery complete, elapsed time: 00:00:00
+Finished recover at 19-OCT-26
+Statement processed
+Thoi gian restore + recover: 39189 ms
+
+==== 3.6 Kiem tra sau khi khoi phuc ====
+
+KET_QUA
+----------------------------------------------------------------------------
+payments = 5000 dong (truoc su co: 5000)
+
+KET_QUA
+-----------------------------------------------------------------------------------------
+products#1 stock = 414 (thao tac sau backup van con)

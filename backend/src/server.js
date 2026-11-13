@@ -2,6 +2,7 @@ import { env } from "./config/env.js";
 import { initOracle, closeOracle } from "./db/oracle.js";
 import { initMongo, closeMongo } from "./db/mongo.js";
 import { createApp } from "./app.js";
+import { startCartCleanupWorker } from "./modules/orders/cart-cleanup.worker.js";
 
 async function main() {
   await initOracle();
@@ -13,10 +14,13 @@ async function main() {
     console.log(`BKMart API chạy tại http://localhost:${env.port}/api`)
   );
 
+  const stopCartCleanup = startCartCleanupWorker();
+
   // Tắt êm: đóng HTTP rồi đóng pool, tránh để lại session treo trên Oracle
   const shutdown = async (signal) => {
     console.log(`\n${signal}: đang tắt ...`);
-    server.close();
+    await new Promise((resolve) => server.close(resolve));
+    await stopCartCleanup();
     await Promise.allSettled([closeOracle(), closeMongo()]);
     process.exit(0);
   };

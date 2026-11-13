@@ -21,6 +21,12 @@ export const env = {
   mongo: {
     uri: process.env.MONGO_URI || "mongodb://localhost:27017/?replicaSet=rs0",
     db: process.env.MONGO_DB || "bkmart",
+    connectionOptions: {
+      serverSelectionTimeoutMS: Number(process.env.MONGO_SERVER_SELECTION_TIMEOUT_MS || 5000),
+      connectTimeoutMS: Number(process.env.MONGO_CONNECT_TIMEOUT_MS || 5000),
+      waitQueueTimeoutMS: Number(process.env.MONGO_WAIT_QUEUE_TIMEOUT_MS || 5000),
+      socketTimeoutMS: Number(process.env.MONGO_SOCKET_TIMEOUT_MS || 10000),
+    },
   },
   logSql: process.env.LOG_SQL === "1",
 };

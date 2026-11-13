@@ -1,6 +1,7 @@
 import { HttpError } from "../../utils/http-error.js";
 import { logActivity } from "../activity/activity.repository.js";
 import * as repo from "./cart.repository.js";
+import { randomUUID } from "node:crypto";
 
 function assertSellable(product, quantity) {
   if (!product) throw HttpError.notFound("Không tìm thấy sản phẩm");
@@ -113,6 +114,7 @@ export async function addItem(userId, { productId, quantity }) {
     quantity,
     selected: true,
     addedAt,
+    revision: randomUUID(),
   });
 
   if (pushed.modifiedCount === 0) {

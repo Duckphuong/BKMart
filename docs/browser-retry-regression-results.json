@@ -1,0 +1,45 @@
+{
+  "startedAt": "2026-11-13T13:27:02.885Z",
+  "buyerId": 572,
+  "productId": 2018,
+  "apiUrl": "http://localhost:4001/api",
+  "uiUrl": "http://localhost:5174",
+  "scope": "Controlled failure/lifecycle UI tests. All checkout POST responses injected; no orders created.",
+  "transport": "Transparent Node HTTP bridge for actual local app/API requests; explicitly injected endpoints listed in checks.",
+  "checks": [
+    {
+      "name": "voucher503 → retryreal200 in valid checkout form sends zero checkout POST",
+      "passed": true,
+      "injectedVoucherFailures": 2,
+      "attemptedCheckoutPosts": 0
+    },
+    {
+      "name": "401 auth failure preserves the original requestId and exact body through logout",
+      "passed": true
+    },
+    {
+      "name": "relogin replays the exact stored key/body; controlled503 keeps recovery data",
+      "passed": true
+    },
+    {
+      "name": "late injected success clears original storage after unmount without redirecting from cart",
+      "passed": true
+    },
+    {
+      "name": "older unmounted completion cannot erase a newer persisted requestId/body",
+      "passed": true
+    },
+    {
+      "name": "all checkout POSTs intercepted before network; actual buyer order count unchanged",
+      "passed": true,
+      "orderCountBefore": 2
+    }
+  ],
+  "checkoutPostsIntercepted": 4,
+  "unexpectedCheckoutPostsBlocked": 0,
+  "checkoutPostsForwarded": 0,
+  "status": "passed",
+  "browserVersion": "157.0.8103.78",
+  "cartFixtureRemoved": true,
+  "finishedAt": "2026-11-13T13:27:06.863Z"
+}

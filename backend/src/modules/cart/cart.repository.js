@@ -1,5 +1,6 @@
 import { col } from "../../db/mongo.js";
-import { query, queryOne } from "../../db/oracle.js";
+import { query, queryOne, oracledb } from "../../db/oracle.js";
+import { randomUUID } from "node:crypto";
 
 export const findCart = (userId) => col("carts").findOne(
   { userId },
@@ -43,14 +44,14 @@ export const incrementItem = (userId, productId, amount, maxQuantity) => col("ca
   },
   {
     $inc: { "items.$[item].quantity": amount },
-    $set: { "items.$[item].selected": true, updatedAt: new Date() },
+    $set: { "items.$[item].selected": true, "items.$[item].revision": randomUUID(), updatedAt: new Date() },
   },
   { arrayFilters: [{ "item.productId": productId }] }
 );
 
 /** PATCH quantity/selected bằng $set + arrayFilters trên đúng một document. */
 export function setItem(userId, productId, changes) {
-  const values = { updatedAt: new Date() };
+  const values = { updatedAt: new Date(), "items.$[item].revision": randomUUID() };
   if (changes.quantity !== undefined) values["items.$[item].quantity"] = changes.quantity;
   if (changes.selected !== undefined) values["items.$[item].selected"] = changes.selected;
   return col("carts").updateOne(
@@ -90,6 +91,6 @@ export function findProducts(productIds) {
        JOIN JSON_TABLE(:productIds, '$[*]'
               COLUMNS (product_id NUMBER PATH '$')) wanted
          ON wanted.product_id = p.product_id`,
-    { productIds: JSON.stringify(productIds) }
+    { productIds: { val: JSON.stringify(productIds), type: oracledb.CLOB } }
   );
 }

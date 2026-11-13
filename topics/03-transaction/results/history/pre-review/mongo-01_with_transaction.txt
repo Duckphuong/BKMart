@@ -1,0 +1,6 @@
+BEFORE {"orders":0,"payments":0,"stockA":10}
+OUT_OF_STOCK: demo product B
+AFTER WITHOUT TRANSACTION {"orders":1,"payments":0,"stockA":9}
+OUT_OF_STOCK: demo product B
+AFTER WITH TRANSACTION {"orders":0,"payments":0,"stockA":10}
+PASS: Mongo withTransaction atomicity

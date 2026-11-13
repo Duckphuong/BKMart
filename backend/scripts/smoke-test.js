@@ -1,5 +1,8 @@
 // Kiểm tra nhanh các API chính. Chạy khi backend đang bật: npm run smoke (ở thư mục gốc)
 // Mỗi thành viên thêm các case cho chức năng của mình vào cuối file.
+import oracledb from "oracledb";
+import { env } from "../src/config/env.js";
+
 const BASE = process.env.API_URL || "http://localhost:4000/api";
 let passed = 0, failed = 0;
 
@@ -25,6 +28,28 @@ async function check(name, fn) {
 
 function expect(cond, msg) {
   if (!cond) throw new Error(msg);
+}
+
+// Seed supplies this account; later legitimate products must not break the test.
+// Count independently in Oracle instead of trusting API totals or assuming 40 rows.
+async function sellerProductCounts() {
+  const { user, password, connectString } = env.oracle;
+  const conn = await oracledb.getConnection({ user, password, connectString });
+  try {
+    const result = await conn.execute(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN p.status = 'ACTIVE' AND INSTR(UPPER(p.name), UPPER(:keyword)) > 0
+                       THEN 1 ELSE 0 END) AS filtered_total
+         FROM products p
+        WHERE p.shop_id = (
+          SELECT s.shop_id FROM shops s JOIN users u ON u.user_id = s.owner_id
+           WHERE u.email = :email
+        )`,
+      { email: "seller1@bkmart.vn", keyword: "a" },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT },
+    );
+    return { total: result.rows[0].TOTAL, filteredTotal: result.rows[0].FILTERED_TOTAL ?? 0 };
+  } finally { await conn.close(); }
 }
 
 console.log(`Smoke test ${BASE}\n`);
@@ -144,15 +169,20 @@ const sampleProduct = {
   tags: ["laptop", "Smoke"],
 };
 
-await check("F1 GET /seller/products: 40 sản phẩm của shop + summary theo trạng thái", async () => {
+await check("F1 GET /seller/products: summary khớp số sản phẩm thật trong Oracle + phân trang", async () => {
   const r = await call("GET", "/seller/products?pageSize=5&sort=bestSelling", { token: sellerToken });
-  expect(r.status === 200 && r.data.items.length === 5 && r.data.summary.total === 40, `${r.status} ${JSON.stringify(r.data).slice(0, 200)}`);
-  expect(r.data.items[0].soldCount >= r.data.items[4].soldCount, "sort bestSelling sai");
+  const expected = await sellerProductCounts();
+  expect(r.status === 200 && r.data.items.length === 5 && r.data.summary.total === expected.total && r.data.total === expected.total,
+    `${r.status} expected Oracle total=${expected.total}, API total=${r.data?.total}, summary=${r.data?.summary?.total}`);
+  expect(r.data.items.every((product, index, items) => index === 0 || items[index - 1].soldCount >= product.soldCount), "sort bestSelling sai");
 });
 
 await check("F1 GET /seller/products lọc kết hợp (status + q) chỉ trả đúng điều kiện", async () => {
   const r = await call("GET", "/seller/products?status=ACTIVE&q=a&pageSize=100", { token: sellerToken });
-  expect(r.status === 200 && r.data.items.every((p) => p.status === "ACTIVE" && /a/i.test(p.name)), `${r.status}`);
+  const expected = await sellerProductCounts();
+  expect(r.status === 200 && r.data.total === expected.filteredTotal && r.data.items.length === Math.min(100, expected.filteredTotal)
+    && r.data.items.every((p) => p.status === "ACTIVE" && /a/i.test(p.name)),
+    `${r.status} expected Oracle filtered=${expected.filteredTotal}, API total=${r.data?.total}, items=${r.data?.items?.length}`);
 });
 
 await check("F1 gợi ý thuộc tính danh mục Laptop lấy từ Mongo (cpu, ram, ...)", async () => {
@@ -426,6 +456,10 @@ await check("F4 POST /products/:id/reviews: người mua có đơn DELIVERED g�
   });
   expect(dupRes.status === 409, `trùng đơn: ${dupRes.status}`);
 });
+
+// F6/F7 dùng fixture biệt lập, kiểm tra transaction bằng dữ liệu thật trong cả hai DB.
+const { runOrderSmoke } = await import("./order-smoke.js");
+await runOrderSmoke({ call, check, expect });
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

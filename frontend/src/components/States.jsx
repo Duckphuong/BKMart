@@ -23,7 +23,7 @@ export function ErrorBox({ error, onRetry }) {
     <div className="state state-error" role="alert">
       <div className="state-title">{error?.message || "Đã có lỗi xảy ra"}</div>
       {error?.dbError && <code className="db-error">{error.dbError}</code>}
-      {onRetry && <button className="btn btn-sm" onClick={onRetry}>Thử lại</button>}
+      {onRetry && <button type="button" className="btn btn-sm" onClick={onRetry}>Thử lại</button>}
     </div>
   );
 }

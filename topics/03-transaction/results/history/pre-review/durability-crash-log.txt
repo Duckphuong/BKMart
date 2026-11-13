@@ -1,0 +1,18 @@
+Authorized isolated durability test; process crash, same containers restarted; no remove/reset.
+COMMAND: docker inspect (exact names and exposed ports)
+/bkmart-verify-oracle status=running ports={"1521/tcp":[{"HostIp":"127.0.0.1","HostPort":"1522"}]}
+/bkmart-verify-mongo status=running ports={"27017/tcp":[{"HostIp":"127.0.0.1","HostPort":"27018"}]}
+COMMAND: docker kill bkmart-verify-oracle bkmart-verify-mongo
+bkmart-verify-oracle
+bkmart-verify-mongo
+COMMAND: docker start bkmart-verify-oracle bkmart-verify-mongo
+bkmart-verify-oracle
+bkmart-verify-mongo
+/bkmart-verify-oracle status=running
+/bkmart-verify-mongo status=running
+READINESS: both containers running; healthcheck not configured on isolated containers; Oracle FREEPDB1 opened read write and Mongo stepped up. Driver verifier then connected successfully to both.
+VERIFY COMMAND: node topics/03-transaction/verify-durability.mjs with Oracle localhost:1522/FREEPDB1 and Mongo localhost:27018 directConnection=true, database bkmart_verify_f5f7
+{"dbms":"Oracle","assertion":"committed marker survives","row":{"MARKER":"COMMITTED_BEFORE_KILL","CREATED_AT":"2026-11-13T12:54:26.396Z"}}
+{"dbms":"Oracle","assertion":"uncommitted marker is absent","count":0}
+{"dbms":"MongoDB","assertion":"majority+j marker survives","row":{"_id":"MAJORITY_BEFORE_KILL","createdAt":"2026-11-13T12:54:26.542Z","writeConcern":{"w":"majority","j":true}}}
+{"dbms":"MongoDB","observationOnly":"w:1+j:false may survive or may be lost","row":{"_id":"W1_BEFORE_KILL","createdAt":"2026-11-13T12:54:26.533Z","writeConcern":{"w":1,"j":false}}}

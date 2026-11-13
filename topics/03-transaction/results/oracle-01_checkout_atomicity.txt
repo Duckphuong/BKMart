@@ -1,0 +1,9 @@
+==== BEFORE: 0 orders, 0 items, 0 payments, product A stock 10 ====
+{"ORDERS":0,"ITEMS":0,"PAYMENTS":0,"STOCK_A":10}
+Expected failure, but earlier commits remain.
+==== AFTER WITHOUT TRANSACTION: orphan order/item, missing payment, stock A = 9 ====
+{"ORDERS":1,"ITEMS":1,"PAYMENTS":0,"STOCK_A":9}
+Expected stock failure; entire checkout rolled back.
+==== AFTER WITH TRANSACTION: 0 orders/items/payments, stock A = 10 ====
+{"ORDERS":0,"ITEMS":0,"PAYMENTS":0,"STOCK_A":10}
+PASS: checkout atomicity

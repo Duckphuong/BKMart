@@ -1,0 +1,2 @@
+{"MARKER":"COMMITTED_BEFORE_KILL","CREATED_AT":"2026-11-13T13:24:11.956Z"}
+Marker is committed with WAIT. Crash/restart verification is manual and opt-in; see README.

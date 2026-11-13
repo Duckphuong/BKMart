@@ -10,6 +10,7 @@ import sellerProductRoutes from "./modules/seller-products/seller-products.route
 import adminStorageRoutes from "./modules/admin-storage/admin-storage.routes.js";
 import cartRoutes from "./modules/cart/cart.routes.js";
 import productRoutes from "./modules/products/products.routes.js";
+import { orderRoutes, sellerOrderRoutes, voucherRoutes } from "./modules/orders/orders.routes.js";
 
 export function createApp() {
   const app = express();
@@ -27,6 +28,10 @@ export function createApp() {
   app.use("/api/admin/storage", adminStorageRoutes);      // topic 01 + 06 trong app (TV1)
   app.use("/api/cart", cartRoutes);                       // F5 giỏ hàng (TV3)
   app.use("/api/products", productRoutes);                // F3 tìm kiếm & F4 chi tiết/đánh giá (TV2)
+
+  app.use("/api/orders", orderRoutes);
+  app.use("/api/seller/orders", sellerOrderRoutes);
+  app.use("/api/vouchers", voucherRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

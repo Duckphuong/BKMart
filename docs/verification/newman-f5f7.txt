@@ -1,0 +1,190 @@
+newman
+
+BKMart · Toàn bộ API + luồng F5/F6/F7
+
+□ 00 · Health & phiên đăng nhập
+└ Health / bắt đầu lượt chạy mới
+  GET http://[::1]:4001/api/health [200 OK, 551B, 23ms]
+
+└ Đăng nhập buyer seed (ví dụ dùng {{token}})
+  POST http://[::1]:4001/api/auth/login [200 OK, 708B, 64ms]
+
+└ Tài khoản hiện tại
+  GET http://[::1]:4001/api/auth/me [200 OK, 428B, 4ms]
+
+└ Đăng nhập admin
+  POST http://[::1]:4001/api/auth/login [200 OK, 708B, 64ms]
+
+└ Đăng nhập seller seed
+  POST http://[::1]:4001/api/auth/login [200 OK, 722B, 69ms]
+
+└ Đăng ký buyer demo riêng
+  POST http://[::1]:4001/api/auth/register [201 Created, 748B, 67ms]
+
+└ Đăng ký chủ shop demo riêng
+  POST http://[::1]:4001/api/auth/register [201 Created, 757B, 69ms]
+
+└ Mở shop / nhận token SELLER mới
+  POST http://[::1]:4001/api/shops [201 Created, 803B, 10ms]
+
+□ 01 · Danh mục (public + ADMIN)
+└ Cây danh mục
+  GET http://[::1]:4001/api/categories [200 OK, 2.65kB, 6ms]
+
+└ Danh mục laptop / lấy categoryId cho sản phẩm
+  GET http://[::1]:4001/api/categories/laptop [200 OK, 461B, 7ms]
+
+└ Thêm danh mục demo
+  POST http://[::1]:4001/api/categories [201 Created, 378B, 9ms]
+
+└ Sửa danh mục demo
+  PUT http://[::1]:4001/api/categories/31 [200 OK, 384B, 10ms]
+
+└ Xóa danh mục demo chưa có sản phẩm
+  DELETE http://[::1]:4001/api/categories/31 [204 No Content, 166B, 9ms]
+
+□ 02 · Sản phẩm của seller (Oracle + Mongo)
+└ Thêm sản phẩm CRUD riêng
+  POST http://[::1]:4001/api/seller/products [201 Created, 939B, 18ms]
+
+└ Danh sách sản phẩm + summary
+  GET http://[::1]:4001/api/seller/products?sort=bestSelling&page=1&pageSize=20 [200 OK, 737B, 5ms]
+
+└ Gợi ý thuộc tính từ Mongo
+  GET http://[::1]:4001/api/seller/products/attribute-suggestions?categoryId=17 [200 OK, 976B, 9ms]
+
+└ Chi tiết sản phẩm của shop
+  GET http://[::1]:4001/api/seller/products/2009 [200 OK, 934B, 5ms]
+
+└ Sửa sản phẩm Oracle + Mongo
+  PUT http://[::1]:4001/api/seller/products/2009 [200 OK, 932B, 16ms]
+
+└ Ẩn sản phẩm CRUD
+  PATCH http://[::1]:4001/api/seller/products/2009/status [200 OK, 303B, 10ms]
+
+└ Xóa sản phẩm CRUD (chưa có đơn)
+  DELETE http://[::1]:4001/api/seller/products/2009 [204 No Content, 166B, 18ms]
+
+└ Thêm sản phẩm để chạy luồng mua
+  POST http://[::1]:4001/api/seller/products [201 Created, 940B, 16ms]
+
+□ 03 · Tìm kiếm, chi tiết và review
+└ Tìm/lọc sản phẩm theo shop + tồn kho
+  GET http://[::1]:4001/api/products?shopId=55&inStock=1&sort=priceAsc&page=1&pageSize=20 [200 OK, 734B, 6ms]
+
+└ Chi tiết sản phẩm + schema Mongo + điều kiện review
+  GET http://[::1]:4001/api/products/2010 [200 OK, 1.41kB, 7ms]
+
+└ Danh sách đánh giá và phân bố sao
+  GET http://[::1]:4001/api/products/2010/reviews?page=1&pageSize=5 [200 OK, 416B, 5ms]
+
+└ Review khi chưa mua -> 403
+  POST http://[::1]:4001/api/products/2010/reviews [403 Forbidden, 417B, 5ms]
+
+□ 04 · Admin quản lý shop
+└ Danh sách shop theo doanh thu
+  GET http://[::1]:4001/api/admin/shops?sort=revenue&page=1&pageSize=20 [200 OK, 6.3kB, 16ms]
+
+└ Khóa shop demo
+  PATCH http://[::1]:4001/api/admin/shops/55/status [200 OK, 442B, 8ms]
+
+└ Mở lại shop demo trước checkout
+  PATCH http://[::1]:4001/api/admin/shops/55/status [200 OK, 442B, 5ms]
+
+□ 05 · Giỏ hàng (một document / người)
+└ Xem giỏ theo shop
+  GET http://[::1]:4001/api/cart [200 OK, 409B, 3ms]
+
+└ Thêm món bằng $push hoặc tăng lượng
+  POST http://[::1]:4001/api/cart/items [201 Created, 857B, 17ms]
+
+└ Sửa số lượng + chọn món ($set, arrayFilters)
+  PATCH http://[::1]:4001/api/cart/items/2010 [200 OK, 852B, 17ms]
+
+└ Bỏ món ($pull)
+  DELETE http://[::1]:4001/api/cart/items/2010 [204 No Content, 166B, 6ms]
+
+└ Thêm lại để checkout
+  POST http://[::1]:4001/api/cart/items [201 Created, 857B, 16ms]
+
+□ 06 · Checkout, đơn mua, xử lý đơn
+└ Voucher khả dụng cho shop/tổng tiền
+  GET http://[::1]:4001/api/vouchers/available?shopId=55&subtotal=125000 [200 OK, 515B, 4ms]
+
+└ Checkout / mỗi shop một đơn
+  POST http://[::1]:4001/api/orders/checkout [201 Created, 1.11kB, 44ms]
+
+└ Retry cùng requestId / không tạo đơn mới
+  POST http://[::1]:4001/api/orders/checkout [200 OK, 1.11kB, 7ms]
+
+└ Danh sách đơn mua + lọc/phân trang
+  GET http://[::1]:4001/api/orders?status=PENDING&from=2020-01-01&to=2099-12-31&page=1&pageSize=20 [200 OK, 1.06kB, 15ms]
+
+└ Chi tiết đơn mua
+  GET http://[::1]:4001/api/orders/5010 [200 OK, 999B, 13ms]
+
+└ Seller thấy đơn của shop
+  GET http://[::1]:4001/api/seller/orders?status=PENDING&page=1&pageSize=20 [200 OK, 1.06kB, 16ms]
+
+└ Seller chuyển CONFIRMED
+  PATCH http://[::1]:4001/api/seller/orders/5010/status [200 OK, 1kB, 17ms]
+
+└ Seller chuyển SHIPPING
+  PATCH http://[::1]:4001/api/seller/orders/5010/status [200 OK, 1kB, 15ms]
+
+└ Seller chuyển DELIVERED
+  PATCH http://[::1]:4001/api/seller/orders/5010/status [200 OK, 998B, 18ms]
+
+└ Review đơn DELIVERED
+  POST http://[::1]:4001/api/products/2010/reviews [201 Created, 584B, 17ms]
+
+└ Thêm món cho kịch bản hủy
+  POST http://[::1]:4001/api/cart/items [201 Created, 856B, 15ms]
+
+└ Checkout đơn để hủy
+  POST http://[::1]:4001/api/orders/checkout [201 Created, 1.11kB, 37ms]
+
+└ Hủy PENDING / hoàn kho + voucher trong transaction
+  POST http://[::1]:4001/api/orders/5011/cancel [200 OK, 996B, 19ms]
+
+└ Đơn đã hủy trong lịch sử
+  GET http://[::1]:4001/api/orders?status=CANCELLED&page=1&pageSize=20 [200 OK, 1.06kB, 15ms]
+
+└ Ẩn sản phẩm demo sau khi chạy (giữ lịch sử đơn)
+  PATCH http://[::1]:4001/api/seller/products/2010/status [200 OK, 303B, 7ms]
+
+□ 07 · Admin lưu trữ và sao lưu
+└ Thống kê bảng/collection
+  GET http://[::1]:4001/api/admin/storage [200 OK, 3.48kB, 551ms]
+
+└ Lịch sử backup
+  GET http://[::1]:4001/api/admin/storage/backups [200 OK, 267B, 4ms]
+
+└ Flashback ORDERS
+  GET http://[::1]:4001/api/admin/storage/flashback?table=ORDERS&minutesAgo=1 [200 OK, 376B, 6ms]
+
+└ Tạo mongodump chạy nền (opt-in runBackup=true)
+  ┌
+  │ 'SKIPPED backup: set runBackup=true only when the conf
+  │ igured Docker container is intended for this backup.'
+  └
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                51 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                51 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 4 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                54 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 5.8s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 33.1kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 28ms [min: 3ms, max: 551ms, s.d.: 76ms] │
+└────────────────────────────────────────────────────────────────┘

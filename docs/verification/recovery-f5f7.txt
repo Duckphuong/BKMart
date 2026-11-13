@@ -1,0 +1,16 @@
+Recovery smoke failed: Error: NJS-503: connection to host 127.0.0.1 port 1522 could not be established. (CONNECTION_ID=MsirY8ual6WSfn1S/Kv3pw==)
+connect EACCES 127.0.0.1:1522 - Local (undefined:undefined)
+    at Object.throwErr (D:\sort again\BKMart\node_modules\oracledb\lib\errors.js:776:10)
+    at NTTCP.ntConnect (D:\sort again\BKMart\node_modules\oracledb\lib\thin\sqlnet\ntTcp.js:206:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NTTCP.connect (D:\sort again\BKMart\node_modules\oracledb\lib\thin\sqlnet\ntTcp.js:222:7)
+    at async NetworkSession.transportConnect (D:\sort again\BKMart\node_modules\oracledb\lib\thin\sqlnet\networkSession.js:182:5)
+    at async NetworkSession.connect2 (D:\sort again\BKMart\node_modules\oracledb\lib\thin\sqlnet\networkSession.js:222:7)
+    at async NetworkSession.connect1 (D:\sort again\BKMart\node_modules\oracledb\lib\thin\sqlnet\networkSession.js:336:23)
+    at async NetworkSession.connect (D:\sort again\BKMart\node_modules\oracledb\lib\thin\sqlnet\networkSession.js:623:5)
+    at async ThinConnectionImpl.connect (D:\sort again\BKMart\node_modules\oracledb\lib\thin\connection.js:859:5)
+    at async ThinPoolImpl.bgThreadFunc (D:\sort again\BKMart\node_modules\oracledb\lib\thin\pool.js:470:11) {
+  code: 'NJS-503',
+  isRecoverable: false
+}
+Recovery fixture cleanup complete.

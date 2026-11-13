@@ -1,0 +1,20 @@
+Final reviewed source, real Oracle/MongoDB recovery test
+Runtime: node:24-alpine, temporary container bkmart-verify-recovery (--rm)
+Source mounted read-only at /workspace; database targets on Docker bridge:
+Oracle bkmart-verify-oracle 172.17.0.2:1521/FREEPDB1
+Mongo bkmart-verify-mongo 172.17.0.3:27017, DB bkmart_verify_f5f7
+Exit code: 0
+Transcript from completed tool session 74310:
+
+PASS cleanup outage returns successful committed order with pending flag
+[checkout 0c95b88e-21bc-4039-b386-bafd80017775: committed, cart cleanup pending] INJECTED post-COMMIT Mongo cleanup outage
+PASS independent Oracle connection sees committed order and durable cleanup record
+PASS failed cleanup retains purchased cart line
+[cart cleanup 0c95b88e-21bc-4039-b386-bafd80017775] INJECTED post-COMMIT Mongo cleanup outage
+PASS new key blocked until previous cleanup is reconciled
+PASS same key recovers cleanup and returns original order ID
+PASS recovery deletes cart once, without another order or stock decrement
+[checkout 69b2f68d-e24b-4298-8d28-0180fe429285: committed, cart cleanup pending] INJECTED post-COMMIT Mongo cleanup outage
+PASS recovery preserves a later edit by matching snapshot revision
+7 recovery checks passed (real Oracle/Mongo; cleanup exception injected).
+Recovery fixture cleanup complete.

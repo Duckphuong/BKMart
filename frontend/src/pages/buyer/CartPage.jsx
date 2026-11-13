@@ -14,9 +14,9 @@ function announceCart(cart) {
   }));
 }
 
-function QuantityControl({ item, busy, onChange }) {
-  const canDecrease = item.available && item.quantity > 1;
-  const canIncrease = item.available && item.quantity < item.stock;
+function QuantityControl({ item, sellable, busy, onChange }) {
+  const canDecrease = sellable && item.stock > 0 && item.quantity > 1;
+  const canIncrease = item.available && item.quantity < Math.min(item.stock, 999);
 
   return (
     <div className="cart-quantity" aria-label={`Số lượng ${item.name}`}>
@@ -24,7 +24,7 @@ function QuantityControl({ item, busy, onChange }) {
         type="button"
         aria-label={`Giảm số lượng ${item.name}`}
         disabled={busy || !canDecrease}
-        onClick={() => onChange(item.quantity - 1)}
+        onClick={() => onChange(Math.min(item.quantity - 1, item.stock, 999))}
       >
         −
       </button>
@@ -47,6 +47,7 @@ export default function CartPage() {
   const { data, loading, error, reload } = useFetch(() => api.get("/cart"), []);
   const [cart, setCart] = useState(null);
   const [busy, setBusy] = useState("");
+  const controlsDisabled = loading || Boolean(busy);
 
   useEffect(() => {
     if (!data) return;
@@ -71,6 +72,7 @@ export default function CartPage() {
   };
 
   const patchItem = async (productId, body, successMessage) => {
+    if (controlsDisabled) return null;
     setBusy(String(productId));
     try {
       const next = await api.patch(`/cart/items/${productId}`, body);
@@ -86,6 +88,7 @@ export default function CartPage() {
   };
 
   const toggleShop = async (shop, selected) => {
+    if (controlsDisabled) return;
     const targets = (shop.items || []).filter((item) => item.available && item.selected !== selected);
     if (!targets.length) return;
 
@@ -107,6 +110,7 @@ export default function CartPage() {
   };
 
   const removeItem = async (item) => {
+    if (controlsDisabled) return;
     if (!window.confirm(`Xóa “${item.name}” khỏi giỏ hàng?`)) return;
     setBusy(String(item.productId));
     try {
@@ -124,7 +128,7 @@ export default function CartPage() {
   };
 
   const checkout = () => {
-    if (!selectedItems.length) return;
+    if (controlsDisabled || !selectedItems.length) return;
     navigate("/checkout", { state: { productIds: selectedItems.map((item) => item.productId) } });
   };
 
@@ -197,7 +201,7 @@ export default function CartPage() {
       </div>
 
       {loading && <Loading text="Đang cập nhật giỏ hàng..." />}
-      {error && <ErrorBox error={error} onRetry={reload} />}
+      {error && <ErrorBox error={error} onRetry={controlsDisabled ? undefined : reload} />}
 
       {shops.map((shop) => {
         const selectable = (shop.items || []).filter((item) => item.available);
@@ -212,7 +216,7 @@ export default function CartPage() {
                 type="checkbox"
                 checked={checked}
                 ref={(node) => { if (node) node.indeterminate = indeterminate; }}
-                disabled={!selectable.length || Boolean(busy)}
+                disabled={!selectable.length || controlsDisabled}
                 onChange={(event) => toggleShop(shop, event.target.checked)}
                 aria-label={`Chọn tất cả sản phẩm của ${shop.shopName}`}
               />
@@ -220,14 +224,13 @@ export default function CartPage() {
             </div>
 
             {(shop.items || []).map((item) => {
-              const itemBusy = busy === String(item.productId);
               return (
                 <div className="cart-item" key={item.productId}>
                   <input
                     className="cart-check"
                     type="checkbox"
                     checked={Boolean(item.selected && item.available)}
-                    disabled={!item.available || Boolean(busy)}
+                    disabled={!item.available || controlsDisabled}
                     onChange={(event) => patchItem(item.productId, { selected: event.target.checked }, "Đã cập nhật lựa chọn")}
                     aria-label={`Chọn ${item.name}`}
                   />
@@ -247,7 +250,8 @@ export default function CartPage() {
                   <div className="price cart-unit-price">{formatVND(item.price)}</div>
                   <QuantityControl
                     item={item}
-                    busy={itemBusy || Boolean(busy && !itemBusy)}
+                    sellable={item.productStatus === "ACTIVE" && shop.shopStatus === "ACTIVE"}
+                    busy={controlsDisabled}
                     onChange={(quantity) => patchItem(item.productId, { quantity }, "Đã cập nhật số lượng")}
                   />
                   <div className="cart-line-total">
@@ -255,7 +259,7 @@ export default function CartPage() {
                     <button
                       className="btn btn-sm btn-danger cart-remove"
                       type="button"
-                      disabled={Boolean(busy)}
+                      disabled={controlsDisabled}
                       onClick={() => removeItem(item)}
                     >
                       Xóa
@@ -278,7 +282,7 @@ export default function CartPage() {
         <button
           className="btn btn-accent"
           type="button"
-          disabled={!selectedItems.length || Boolean(busy)}
+          disabled={!selectedItems.length || controlsDisabled}
           onClick={checkout}
         >
           Mua hàng

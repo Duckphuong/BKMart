@@ -1,0 +1,95 @@
+{
+  "startedAt": "2026-11-13T13:24:11.288Z",
+  "only": "both",
+  "filter": "",
+  "cleanup": false,
+  "status": "passed",
+  "completed": [
+    "oracle/00_setup.sql",
+    "oracle/01_checkout_atomicity.sql",
+    "oracle/02_savepoint.sql",
+    "oracle/03_durability.sql",
+    "mongo/01_with_transaction.js",
+    "mongo/02_embedding.js",
+    "mongo/03_write_concern.js",
+    "benchmark:1000",
+    "embedding-benchmark:1000"
+  ],
+  "benchmark": [
+    {
+      "label": "[Oracle] checkout autocommit",
+      "dbms": "Oracle",
+      "mode": "autocommit",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 5.98,
+      "p50Ms": 5.32,
+      "p95Ms": 9.79,
+      "minMs": 3.87,
+      "maxMs": 24.39
+    },
+    {
+      "label": "[Oracle] checkout transaction",
+      "dbms": "Oracle",
+      "mode": "transaction",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 4.23,
+      "p50Ms": 3.65,
+      "p95Ms": 7.34,
+      "minMs": 2.63,
+      "maxMs": 19.42
+    },
+    {
+      "label": "[Mongo] checkout separate writes",
+      "dbms": "MongoDB",
+      "mode": "separate_writes",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 7.06,
+      "p50Ms": 6.71,
+      "p95Ms": 9.87,
+      "minMs": 4.44,
+      "maxMs": 15.17
+    },
+    {
+      "label": "[Mongo] checkout transaction",
+      "dbms": "MongoDB",
+      "mode": "transaction",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 5.06,
+      "p50Ms": 4.71,
+      "p95Ms": 7.74,
+      "minMs": 3.19,
+      "maxMs": 17.14
+    }
+  ],
+  "embeddingBenchmark": [
+    {
+      "label": "[Mongo] items normalized + transaction",
+      "dbms": "MongoDB",
+      "mode": "normalized_items_transaction",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 7.17,
+      "p50Ms": 6.52,
+      "p95Ms": 11.03,
+      "minMs": 4.67,
+      "maxMs": 21.63
+    },
+    {
+      "label": "[Mongo] items embedded + transaction",
+      "dbms": "MongoDB",
+      "mode": "embedded_items_transaction",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 5.82,
+      "p50Ms": 5.43,
+      "p95Ms": 8.57,
+      "minMs": 3.89,
+      "maxMs": 21.48
+    }
+  ],
+  "finishedAt": "2026-11-13T13:24:47.658Z"
+}

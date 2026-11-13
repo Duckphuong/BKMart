@@ -1,0 +1,57 @@
+Smoke test http://[::1]:4001/api
+
+  ✓ GET /health: cả 2 DB đều up, Mongo là PRIMARY
+  ✓ GET /categories: trả cây 8 danh mục gốc, có danh mục con
+  ✓ GET /categories/laptop: có breadcrumb cha -> con
+  ✓ GET /categories/<mọi slug>: danh mục cha và con đều trả đủ children + breadcrumb
+  ✓ GET /categories/khong-ton-tai -> 404
+  ✓ POST /auth/login buyer1 -> token
+  ✓ POST /auth/login seller1 -> có thông tin shop
+  ✓ POST /auth/login sai mật khẩu -> 401
+  ✓ GET /auth/me có token -> đúng user
+  ✓ GET /auth/me không token -> 401
+  ✓ POST /auth/register dữ liệu sai -> 400 kèm chi tiết từng trường
+  ✓ POST /auth/register mới -> 201, đăng ký lại cùng email -> 409
+  ✓ Route không tồn tại -> 404 ROUTE_NOT_FOUND
+  ✓ Storage: dung lượng bảng Oracle + collection Mongo của ứng dụng
+  ✓ Flashback Query: ORDERS 5 phút trước; tên bảng lạ -> 400
+  ✓ Storage/Backup: người mua gọi -> 403
+  ✓ F1 GET /seller/products: summary khớp số sản phẩm thật trong Oracle + phân trang
+  ✓ F1 GET /seller/products lọc kết hợp (status + q) chỉ trả đúng điều kiện
+  ✓ F1 gợi ý thuộc tính danh mục Laptop lấy từ Mongo (cpu, ram, ...)
+  ✓ F1 người mua gọi API người bán -> 403
+  ✓ F1 tên thuộc tính bắt đầu bằng $ -> 400 (chặn NoSQL injection)
+  ✓ F1 chọn danh mục cha (không phải lá) -> 400
+  ✓ F1 thêm -> sửa -> ẩn -> xóa sản phẩm, dữ liệu khớp ở cả Oracle và Mongo
+  ✓ F1 xóa sản phẩm đã có đơn hàng -> 409
+  ✓ F2 admin thêm/sửa/xóa danh mục; chặn cấp 3; chặn xóa danh mục còn sản phẩm
+  ✓ F2 admin xem shop sắp theo doanh thu (JOIN + GROUP BY)
+  ✓ F2 admin khóa shop -> seller của shop đó không thêm được sản phẩm; mở lại thì được
+  ✓ F2 người mua mở shop -> role SELLER + token mới; trùng tên shop -> 409
+  ✓ F5 GET /cart không token -> 401
+  ✓ F5 thêm món rồi GET: trả item đúng và gom theo shop
+  ✓ F5 hai POST đồng thời không trùng document/item và không lộ Mongo 11000
+  ✓ F5 PATCH cùng lúc quantity + selected bằng $set/arrayFilters
+  ✓ F5 PATCH số lượng vượt tồn kho -> 409 và không làm đổi cart
+  ✓ F5 DELETE item -> 204, cart và sản phẩm test được dọn sạch
+  ✓ F3 GET /products: phân trang + sắp xếp bán chạy (popular)
+  ✓ F3 GET /products: lọc danh mục cha tự lấy sản phẩm của mọi danh mục con
+  ✓ F3 GET /products: lọc kết hợp (q + minPrice + maxPrice + minRating + inStock + sort=priceAsc)
+  ✓ F4 GET /products/:id: trả thông tin sản phẩm (Oracle) + details (Mongo) + shop + breadcrumb + reviewSummary
+  ✓ F4 GET /products/:id/reviews: trả danh sách đánh giá + phân bố 1..5 sao ($group)
+  ✓ F4 POST /products/:id/reviews: người chưa từng mua sản phẩm bị chặn 403
+  ✓ F4 POST /products/:id/reviews: người mua có đơn DELIVERED gửi đánh giá -> 201, đánh giá trùng đơn -> 409
+  ✓ F6/F7 tạo fixture riêng cho lượt chạy (không sửa đơn/sản phẩm seed)
+  ✓ F6 checkout không token -> 401
+  ✓ F6 voucher khả dụng được lọc theo shop và giá trị giỏ
+  ✓ F6 checkout 2 shop -> 2 đơn, items/payment/kho/voucher khớp và giỏ đã dọn
+  ✓ F6 retry cùng requestId không sinh thêm đơn; đổi nội dung cùng key -> 409
+  ✓ F7 buyer/seller thấy đúng đơn; người khác không đọc/sửa được
+  ✓ F7 hủy PENDING hoàn kho và lượt voucher đúng một lần
+  ✓ F7 seller chỉ tiến từng bước; buyer không hủy đơn đã xác nhận
+  ✓ F6 món shop thứ hai hết hàng -> rollback orders/items/payments/kho/voucher, giữ giỏ
+  ✓ F6 hai người tranh món cuối: một thành công, một 409, kho không âm
+  ✓ F6 hai request đồng thời cùng key chỉ tạo một đơn và trừ kho một lần
+  ✓ F6/F7 dọn toàn bộ fixture của lượt chạy trong finally
+
+53 passed, 0 failed

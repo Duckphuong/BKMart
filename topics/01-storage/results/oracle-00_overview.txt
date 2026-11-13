@@ -1,0 +1,108 @@
+# 01-storage/oracle/00_overview.sql — chạy lúc 06:29:50 19/10/2026 (9011 ms)
+
+==== 0.1 Kich thuoc block (don vi I/O nho nhat cua Oracle) ====
+
+NAME			       VALUE
+------------------------------ --------------------
+db_block_size		       8192
+db_file_multiblock_read_count  128
+
+==== 0.2 Tablespace (logic) -> datafile (vat ly) cua PDB FREEPDB1 ====
+
+TABLESPACE_N CONTENTS		   EXTENT_MAN SSM    FILE_NAME							     SIZE_MB AUT
+------------ --------------------- ---------- ------ ------------------------------------------------------------ ---------- ---
+SYSAUX	     PERMANENT		   LOCAL      AUTO   /opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf			 384 YES
+SYSTEM	     PERMANENT		   LOCAL      MANUAL /opt/oracle/oradata/FREE/FREEPDB1/system01.dbf			 298 YES
+UNDOTBS1     UNDO		   LOCAL      MANUAL /opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf			 441 YES
+USERS	     PERMANENT		   LOCAL      AUTO   /opt/oracle/oradata/FREE/FREEPDB1/users01.dbf			 651 YES
+
+==== 0.3 Schema BKMART nam o tablespace nao ====
+
+USERNAME															 DEFAULT_TABLESPACE
+-------------------------------------------------------------------------------------------------------------------------------- ------------------------------
+TEMPORARY_TABLESPACE
+------------------------------
+BKMART																 USERS
+TEMP
+
+==== 0.4 Segment -> extent -> block cua cac bang BKMart (sau khi seed) ====
+
+SEGMENT_NAME		     SEGMENT_TYPE   TABLESPACE_N    EXTENTS	BLOCKS	  SIZE_KB
+---------------------------- -------------- ------------ ---------- ---------- ----------
+ORDERS			     TABLE	    USERS		 14	   112	      896
+ORDER_ITEMS		     TABLE	    USERS		  9	    72	      576
+PRODUCTS		     TABLE	    USERS		  6	    48	      384
+PAYMENTS		     TABLE	    USERS		  4	    32	      256
+PK_ORDER_ITEMS		     INDEX	    USERS		  4	    32	      256
+IX_ORDER_ITEMS_PROD	     INDEX	    USERS		  4	    32	      256
+UQ_PAYMENTS_ORDER	     INDEX	    USERS		  3	    24	      192
+IX_ORDERS_SHOP		     INDEX	    USERS		  3	    24	      192
+SYS_C008833		     INDEX	    USERS		  3	    24	      192
+IX_ORDERS_BUYER 	     INDEX	    USERS		  3	    24	      192
+SYS_C008790		     INDEX	    USERS		  2	    16	      128
+IX_PRODUCTS_SHOP	     INDEX	    USERS		  2	    16	      128
+IX_PRODUCTS_CATEGORY	     INDEX	    USERS		  2	    16	      128
+SYS_C008756		     INDEX	    USERS		  2	    16	      128
+USERS			     TABLE	    USERS		  2	    16	      128
+
+==== 0.5 Chi tiet tung extent cua bang ORDERS (extent tang dan 64KB -> 1MB khi bang lon) ====
+
+ EXTENT_ID    FILE_ID	BLOCK_ID     BLOCKS	    KB
+---------- ---------- ---------- ---------- ----------
+	 0	   24	     128	  8	    64
+	 1	   24	     272	  8	    64
+	 2	   24	     280	  8	    64
+	 3	   24	     288	  8	    64
+	 4	   24	     312	  8	    64
+	 5	   24	     320	  8	    64
+	 6	   24	     336	  8	    64
+	 7	   24	     344	  8	    64
+	 8	   24	     352	  8	    64
+	 9	   24	     360	  8	    64
+	10	   24	     368	  8	    64
+	11	   24	     376	  8	    64
+	12	   24	     392	  8	    64
+	13	   24	     408	  8	    64
+
+==== 0.6 Mat do du lieu: so dong / block, do dai dong trung binh (tu thong ke optimizer) ====
+
+TABLE_NAME															   NUM_ROWS	BLOCKS AVG_ROW_LEN ROWS_PER_BLOCK
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ---------- ----------- --------------
+  PCT_FREE
+----------
+ORDER_ITEMS															       7640	    65		52	    117.5
+	10
+
+ORDERS																       5000	   103	       138	     48.5
+	10
+
+PAYMENTS															       5000	    28		32	    178.6
+	10
+
+PRODUCTS															       2000	    43	       139	     46.5
+	10
+
+USERS																	551	    13	       137	     42.4
+	10
+
+==== 0.7 ROWID: dia chi vat ly cua 1 dong = (data object, file, block, row) ====
+
+  ORDER_ID ROW_ID		DATA_OBJ    FILE_NO   BLOCK_NO	   ROW_NO
+---------- ------------------ ---------- ---------- ---------- ----------
+	 1 AAAR5jAAYAAAAF4AAA	   73315	 24	   376		0
+	 2 AAAR5jAAYAAAAF4AAB	   73315	 24	   376		1
+	 3 AAAR5jAAYAAAAF4AAC	   73315	 24	   376		2
+       100 AAAR5jAAYAAAAF6AAB	   73315	 24	   378		1
+      1000 AAAR5jAAYAAAAFtAAQ	   73315	 24	   365	       16
+
+==== 0.8 Cac file vat ly khac: redo log, control file ====
+
+    GROUP#    SIZE_MB STATUS	       MEMBER
+---------- ---------- ---------------- ------------------------------------------------------------
+	 1	   20 CURRENT	       /opt/oracle/oradata/FREE/redo01.log
+	 2	   20 ACTIVE	       /opt/oracle/oradata/FREE/redo02.log
+
+CONTROL_FILE
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/opt/oracle/oradata/FREE/control01.ctl
+/opt/oracle/oradata/FREE/control02.ctl
