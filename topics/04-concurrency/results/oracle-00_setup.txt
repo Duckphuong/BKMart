@@ -1,0 +1,10 @@
+# 04-concurrency/oracle/00_setup.sql — chạy lúc 14:21:35 14/11/2026 (8495 ms)
+
+==== Bang thi nghiem da san sang ====
+
+PRODUCT_ID NAME 		       STOCK	VERSION
+---------- ---------------------- ---------- ----------
+	 1 Tai nghe A (flash)		  10	      0
+         2 Sạc nhanh B (flash)            10          0
+
+Oracle mac dinh READ COMMITTED; SERIALIZABLE bat bang SET TRANSACTION ISOLATION LEVEL SERIALIZABLE

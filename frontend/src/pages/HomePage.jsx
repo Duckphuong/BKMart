@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useFetch } from "../hooks/useFetch";
 import { Loading, ErrorBox, EmptyState, ProductGridSkeleton } from "../components/States";
 import ProductCard from "../components/ProductCard";
 import Pagination from "../components/Pagination";
-import Todo from "../components/Todo";
+import { Countdown, FlashSaleCard, serverOffsetOf } from "../components/FlashSale";
+import { formatDate } from "../utils/format";
 import Icon from "../components/Icon";
 import "./HomePage.css";
 
@@ -21,6 +22,10 @@ export default function HomePage() {
     error: productsError,
     reload: reloadProducts,
   } = useFetch(() => api.get("/products", { sort: "popular", page, pageSize: 18 }), [page]);
+  // F8 (TV4): dải flash sale
+  const { data: flash, loading: flashLoading, error: flashError, reload: reloadFlash } = useFetch(() => api.get("/flash-sales/current"), []);
+  const flashOffset = useMemo(() => serverOffsetOf(flash?.serverTime), [flash?.serverTime]);
+  const flashEndsAt = flash?.running.reduce((m, s) => (!m || new Date(s.endAt) < new Date(m) ? s.endAt : m), null);
 
   return (
     <div className="container page">
@@ -62,12 +67,24 @@ export default function HomePage() {
       <section className="card flash-strip">
         <div className="row">
           <span className="flash-title"><Icon name="bolt" filled /> FLASH SALE</span>
+          {flashEndsAt && <Countdown to={flashEndsAt} offset={flashOffset} onEnd={reloadFlash} />}
           <span className="spacer" />
           <Link to="/flash-sale" className="muted">Xem tất cả ›</Link>
         </div>
-        <Todo owner="TV4" feature="F8 · Dải flash sale trang chủ" api={["GET /api/flash-sales/current"]}>
-          Hiển thị các sản phẩm đang flash sale (seed có sẵn 2 đợt đang diễn ra), kèm đồng hồ đếm ngược và thanh "Đã bán x/y".
-        </Todo>
+        {flashLoading && !flash && <Loading />}
+        {flashError && <ErrorBox error={flashError} onRetry={reloadFlash} />}
+        {flash && !flash.running.length && (
+          <EmptyState title="Chưa có flash sale đang diễn ra"
+            description={flash.upcoming.length ? `Đợt tiếp theo mở bán lúc ${formatDate(flash.upcoming[0].startAt)}` : "Quay lại sau nhé!"} />
+        )}
+        {flash?.running.length > 0 && (
+          <div className="fs-row">
+            {flash.running.map((s) => (
+              <FlashSaleCard key={s.flashSaleId} sale={s} compact
+                action={<Link to="/flash-sale" className="btn btn-sm btn-accent btn-block">{s.remaining > 0 ? "Mua ngay" : "Đã hết suất"}</Link>} />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="card">

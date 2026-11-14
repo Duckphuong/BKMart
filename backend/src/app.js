@@ -9,6 +9,8 @@ import { shopRoutes, adminShopRoutes } from "./modules/shops/shops.routes.js";
 import sellerProductRoutes from "./modules/seller-products/seller-products.routes.js";
 import adminStorageRoutes from "./modules/admin-storage/admin-storage.routes.js";
 import productRoutes from "./modules/products/products.routes.js";
+import { flashSaleRoutes, adminFlashSaleRoutes } from "./modules/flash-sales/flash-sales.routes.js";
+import statsRoutes from "./modules/stats/stats.routes.js";
 
 export function createApp() {
   const app = express();
@@ -25,6 +27,9 @@ export function createApp() {
   app.use("/api/seller/products", sellerProductRoutes);   // F1 sản phẩm của người bán (TV1)
   app.use("/api/admin/storage", adminStorageRoutes);      // topic 01 + 06 trong app (TV1)
   app.use("/api/products", productRoutes);                // F3 tìm kiếm & F4 chi tiết/đánh giá (TV2)
+  app.use("/api/flash-sales", flashSaleRoutes);           // F8 flash sale (TV4)
+  app.use("/api/admin/flash-sales", adminFlashSaleRoutes); // F8 quản lý flash sale (TV4)
+  app.use("/api/stats", statsRoutes);                     // F9 thống kê (TV4)
 
   app.use(notFound);
   app.use(errorHandler);

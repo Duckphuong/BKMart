@@ -327,5 +327,93 @@ await check("F4 POST /products/:id/reviews: người mua có đơn DELIVERED g�
   expect(dupRes.status === 409, `trùng đơn: ${dupRes.status}`);
 });
 
+// ===== TV4 · F8 flash sale + F9 thống kê =====
+const tv4Admin = (await call("POST", "/auth/login", { body: { email: "admin@bkmart.vn", password: "123456" } })).data.token;
+const tv4Seller = (await call("POST", "/auth/login", { body: { email: "seller1@bkmart.vn", password: "123456" } })).data.token;
+const tv4Register = async (tag) => (await call("POST", "/auth/register", {
+  body: { email: `tv4${tag}${Date.now()}${Math.floor(Math.random() * 1e6)}@test.vn`, password: "123456", fullName: `TV4 Smoke ${tag}` },
+})).data.token;
+const tv4BuyBody = { receiverPhone: "0901234567", shippingAddress: "268 Lý Thường Kiệt, Q.10, TP.HCM" };
+
+await check("F8 GET /flash-sales/current: có running + upcoming, remaining = quantity - sold", async () => {
+  const r = await call("GET", "/flash-sales/current");
+  expect(r.status === 200 && Array.isArray(r.data.running) && Array.isArray(r.data.upcoming), `${r.status} ${JSON.stringify(r.data).slice(0, 150)}`);
+  expect(r.data.running.every((s) => s.status === "RUNNING" && s.remaining === s.quantity - s.sold), "remaining sai");
+});
+
+await check("F8 POST /admin/flash-sales: người mua gọi -> 403; giá sale >= giá gốc -> 400", async () => {
+  const forbidden = await call("POST", "/admin/flash-sales", { token: buyerToken, body: {} });
+  expect(forbidden.status === 403, `buyer: ${forbidden.status}`);
+  const p = (await call("GET", "/products?inStock=1&pageSize=1")).data.items[0];
+  const bad = await call("POST", "/admin/flash-sales", { token: tv4Admin, body: {
+    productId: p.productId, salePrice: p.price, quantity: 1,
+    startAt: new Date().toISOString(), endAt: new Date(Date.now() + 3600e3).toISOString() } });
+  expect(bad.status === 400 && bad.data.error.details.some((d) => d.field === "salePrice"), `${bad.status} ${JSON.stringify(bad.data)}`);
+});
+
+await check("F8 2 người mua cùng lúc đợt 1 suất -> đúng 1 thành công, sold = 1; mua lại -> 409", async () => {
+  const items = (await call("GET", "/products?inStock=1&sort=newest&pageSize=50")).data.items.filter((p) => p.stock >= 2 && p.price >= 2000);
+  let sale;
+  for (const p of items) {
+    const r = await call("POST", "/admin/flash-sales", { token: tv4Admin, body: {
+      productId: p.productId, salePrice: Math.floor(p.price / 2000) * 1000 || 1000, quantity: 1,
+      startAt: new Date(Date.now() - 1000).toISOString(), endAt: new Date(Date.now() + 3600e3).toISOString() } });
+    if (r.status === 201) { sale = r.data; break; }
+  }
+  expect(sale, "không tạo được đợt flash sale để test");
+  const [a, b] = await Promise.all([tv4Register("a"), tv4Register("b")]);
+  const res = await Promise.all([a, b].map((token) => call("POST", `/flash-sales/${sale.flashSaleId}/buy`, { token, body: tv4BuyBody })));
+  const codes = res.map((r) => r.status).sort();
+  expect(codes[0] === 201 && codes[1] === 409, `status = ${codes} ${JSON.stringify(res.map((r) => r.data))}`);
+  const after = (await call("GET", `/flash-sales/${sale.flashSaleId}`)).data;
+  expect(after.sold === 1 && after.remaining === 0, `sold=${after.sold}`);
+  const winner = res[0].status === 201 ? a : b;
+  const again = await call("POST", `/flash-sales/${sale.flashSaleId}/buy`, { token: winner, body: tv4BuyBody });
+  expect(again.status === 409, `mua lại: ${again.status}`);
+  const del = await call("DELETE", `/admin/flash-sales/${sale.flashSaleId}`, { token: tv4Admin });
+  expect(del.status === 409, `xóa đợt đã bán: ${del.status}`);
+});
+
+await check("F9 /stats/admin/revenue: tổng các tháng = totalRevenue, đủ 12 tháng", async () => {
+  const r = await call("GET", "/stats/admin/revenue?months=12", { token: tv4Admin });
+  expect(r.status === 200 && r.data.items.length === 12, `${r.status} ${r.data?.items?.length}`);
+  const sum = r.data.items.reduce((s, m) => s + m.revenue, 0);
+  expect(sum === r.data.totalRevenue && sum > 0, `sum=${sum} total=${r.data.totalRevenue}`);
+});
+
+await check("F9 /stats/admin/top-products: mọi sản phẩm đều bán > mức trung bình (subquery)", async () => {
+  const r = await call("GET", "/stats/admin/top-products?limit=10", { token: tv4Admin });
+  expect(r.status === 200 && r.data.items.length > 0, `${r.status}`);
+  expect(r.data.items.every((p) => p.soldQty > r.data.avgQty), `avg=${r.data.avgQty}`);
+});
+
+await check("F9 /stats/admin/inactive-buyers: người mới đăng ký nằm trong danh sách NOT EXISTS", async () => {
+  await tv4Register("inactive");
+  const r = await call("GET", "/stats/admin/inactive-buyers?pageSize=5", { token: tv4Admin });
+  expect(r.status === 200 && r.data.total >= 1 && r.data.items[0].email.startsWith("tv4inactive"), `${r.status} ${JSON.stringify(r.data.items?.[0])}`);
+});
+
+await check("F9 /stats/admin/top-shops + summary: doanh thu giảm dần, có số liệu nhanh", async () => {
+  const [shops, sum] = await Promise.all([
+    call("GET", "/stats/admin/top-shops?limit=5", { token: tv4Admin }),
+    call("GET", "/stats/admin/summary", { token: tv4Admin }),
+  ]);
+  expect(shops.status === 200 && shops.data.items.every((s, i, a) => i === 0 || a[i - 1].revenue >= s.revenue), "top-shops sai thứ tự");
+  expect(sum.status === 200 && sum.data.activeShops > 0 && typeof sum.data.ordersByStatus === "object", JSON.stringify(sum.data));
+});
+
+await check("F9 /stats/shop/*: seller xem được shop mình; người mua -> 403", async () => {
+  const [sum, rev, top, denied] = await Promise.all([
+    call("GET", "/stats/shop/summary", { token: tv4Seller }),
+    call("GET", "/stats/shop/revenue?from=2025-01&to=2026-12", { token: tv4Seller }),
+    call("GET", "/stats/shop/top-products", { token: tv4Seller }),
+    call("GET", "/stats/shop/summary", { token: buyerToken }),
+  ]);
+  expect(sum.status === 200 && sum.data.shopName, `summary ${sum.status}`);
+  expect(rev.status === 200 && rev.data.items.length === 24, `revenue ${rev.status} ${rev.data?.items?.length}`);
+  expect(top.status === 200 && top.data.items.every((p) => p.soldQty > top.data.avgQty), `top ${top.status}`);
+  expect(denied.status === 403, `buyer: ${denied.status}`);
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

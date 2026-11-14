@@ -1,0 +1,18 @@
+# 04-concurrency/mongo/01_oversell_and_atomic.js — chạy lúc 14:24:31 14/11/2026 (1627 ms)
+
+==== 1.1 KHÔNG kiểm soát: 20 người cùng đọc qty rồi mới ghi ($set qty = đã đọc - 1) ====
+  read-then-write:                     qty cuối =   9 | số đơn = 20 | suất ban đầu = 10
+  >> OVERSELL: bán 20 đơn cho 10 suất, và qty còn ghi đè thành 9 (lost update).
+
+==== 1.2 Update nguyên tử CÓ ĐIỀU KIỆN: findOneAndUpdate({ qty: { $gt: 0 } }, { $inc: { qty: -1 } }) ====
+  conditional $inc:                    qty cuối =   0 | số đơn = 10 | suất ban đầu = 10
+  >> 10 người mua được, 10 người nhận "hết suất". Điều kiện và phép ghi nằm trong 1 thao tác
+     trên 1 document -> WiredTiger đảm bảo nguyên tử, không cần transaction hay khóa tường minh.
+
+==== 1.3 Optimistic locking bằng trường version (đọc -> ghi kèm điều kiện version, sai thì thử lại) ====
+  optimistic version:                  qty cuối =   0 | số đơn = 10 | suất ban đầu = 10
+  >> 10 đơn, 19 lần phải thử lại do version đã đổi (xung đột được phát hiện, không mất cập nhật).
+
+==== 1.4 MongoDB có 'khóa bi quan' kiểu SELECT ... FOR UPDATE không? ====
+  Không có lệnh tương đương. Trong transaction, lệnh GHI đầu tiên lên document mới giữ quyền ghi;
+  người thứ 2 ghi cùng document sẽ nhận WriteConflict ngay (không xếp hàng chờ như Oracle) -> xem 02_write_conflict.js.
