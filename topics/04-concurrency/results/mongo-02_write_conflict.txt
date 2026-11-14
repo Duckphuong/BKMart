@@ -1,0 +1,18 @@
+# 04-concurrency/mongo/02_write_conflict.js — chạy lúc 14:24:32 14/11/2026 (1032 ms)
+
+==== 2.1 Snapshot read: T2 không thấy thay đổi chưa commit của T1 (không dirty read) ====
+07:24:31.915  T1 $inc qty -1 (chưa commit)
+07:24:31.915  T2 đọc qty = 10  (vẫn là 10: đọc snapshot lúc T2 bắt đầu)
+
+==== 2.2 T2 ghi cùng document mà T1 đang sửa -> WriteConflict ====
+07:24:31.927  T2 LỖI: code=112 codeName=WriteConflict
+         errorLabels = ["TransientTransactionError"]
+  >> MongoDB KHÔNG cho T2 chờ khóa như Oracle: báo xung đột ngay, transaction T2 bị hủy.
+07:24:31.940  T1 COMMIT -> qty = 9
+
+==== 2.3 Ứng dụng retry khi có nhãn TransientTransactionError ====
+07:24:31.952  T2 thử lần 1: COMMIT thành công, qty = 8
+  >> Driver Node (session.withTransaction) tự làm vòng retry này; backend BKMart dùng withMongoTransaction().
+
+==== 2.4 Đọc ngoài transaction không bị transaction đang mở chặn ====
+  Đọc ngoài transaction trả về qty = 8 sau 3 ms (bản đã commit, không chờ)

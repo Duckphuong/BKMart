@@ -1,0 +1,2 @@
+flashSaleId,users,qty,success,soldInDb,rejected409,otherErrors,totalMs,throughputReqPerSec,p50Ms,p95Ms,correct,doubleClick
+9,200,10,10,10,190,0,1964,102,768,1403,true,"1 thành công / 5 lần bấm, sold=1"

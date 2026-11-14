@@ -1,0 +1,9 @@
+dbms,strategy,requests,qty,runs,avgSuccess,maxOrders,minFinalStock,inconsistentRuns,avgMs,throughputReqPerSec,avgRetries,errors,lastError
+Oracle,naive,200,10,5,200.0,200,6,5/5,678.1,295,0.0,0,
+Oracle,conditional,200,10,5,10.0,10,0,0/5,110.1,1816,0.0,0,
+Oracle,forUpdate,200,10,5,10.0,10,0,0/5,406.6,492,0.0,0,
+Oracle,serializable,200,10,5,10.0,10,0,0/5,652.7,306,459.6,0,
+MongoDB,naive,200,10,5,200.0,200,8,5/5,402.8,497,0.0,0,
+MongoDB,conditional,200,10,5,10.0,10,0,0/5,103.1,1941,0.0,0,
+MongoDB,optimistic,200,10,5,10.0,10,0,0/5,1291.9,155,1317.4,0,
+MongoDB,transaction,200,10,5,10.0,10,0,0/5,3447.2,58,1945.0,0,
