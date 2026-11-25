@@ -72,6 +72,7 @@ const schemas = {
             shopId: intType,
             quantity: { bsonType: "int", minimum: 1, maximum: 999 },
             selected: { bsonType: "bool" },
+            revision: { bsonType: "string", description: "UUID changes on each edit; checkout cleanup preserves later edits" },
             addedAt: { bsonType: "date" },
           },
         },

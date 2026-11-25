@@ -20,10 +20,12 @@ export class ApiError extends Error {
     super(e.message || `Lỗi ${status}`);
     this.status = status;
     this.code = e.code;
-    this.details = e.details || [];
+    this.details = e.details ?? [];
     this.dbError = e.dbError;
     // { email: "Email không hợp lệ", password: "..." } -> hiển thị dưới từng ô input
-    this.fieldErrors = Object.fromEntries(this.details.map((d) => [d.field, d.message]));
+    this.fieldErrors = Object.fromEntries(
+      (Array.isArray(this.details) ? this.details : []).map((d) => [d.field, d.message]),
+    );
   }
 }
 

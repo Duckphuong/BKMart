@@ -1,0 +1,3 @@
+label,dbms,mode,runs,rows,avgMs,p50Ms,p95Ms,minMs,maxMs
+[Mongo] items normalized + transaction,MongoDB,normalized_items_transaction,1000,1,7.63,7.07,11.09,4.81,42.7
+[Mongo] items embedded + transaction,MongoDB,embedded_items_transaction,1000,1,5.86,5.5,8.58,3.8,16.29

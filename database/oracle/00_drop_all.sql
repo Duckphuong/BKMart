@@ -2,7 +2,7 @@
 -- PURGE: xóa hẳn, không vào recycle bin.
 BEGIN
   FOR t IN (SELECT table_name FROM user_tables
-            WHERE table_name IN ('PAYMENTS','FLASH_SALE_PURCHASES','ORDER_ITEMS','FLASH_SALES',
+            WHERE table_name IN ('CHECKOUT_REQUESTS','PAYMENTS','FLASH_SALE_PURCHASES','ORDER_ITEMS','FLASH_SALES',
                                  'ORDERS','VOUCHERS','PRODUCTS','CATEGORIES','SHOPS','USERS')) LOOP
     EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS PURGE';
   END LOOP;

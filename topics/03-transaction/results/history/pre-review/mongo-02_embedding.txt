@@ -1,0 +1,2 @@
+EMBEDDED ORDER {"_id":1,"buyerId":1,"status":"CONFIRMED","total":300000,"items":[{"productId":1,"quantity":2,"unitPrice":100000},{"productId":2,"quantity":1,"unitPrice":100000}],"payment":{"method":"COD","amount":300000,"status":"PENDING"}}
+PASS: items/payment are in one atomic document. Inventory in other documents still requires transaction or a separate reservation protocol.

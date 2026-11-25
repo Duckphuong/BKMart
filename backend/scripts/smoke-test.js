@@ -1,5 +1,8 @@
 // Kiểm tra nhanh các API chính. Chạy khi backend đang bật: npm run smoke (ở thư mục gốc)
 // Mỗi thành viên thêm các case cho chức năng của mình vào cuối file.
+import oracledb from "oracledb";
+import { env } from "../src/config/env.js";
+
 const BASE = process.env.API_URL || "http://localhost:4000/api";
 let passed = 0, failed = 0;
 
@@ -25,6 +28,28 @@ async function check(name, fn) {
 
 function expect(cond, msg) {
   if (!cond) throw new Error(msg);
+}
+
+// Seed supplies this account; later legitimate products must not break the test.
+// Count independently in Oracle instead of trusting API totals or assuming 40 rows.
+async function sellerProductCounts() {
+  const { user, password, connectString } = env.oracle;
+  const conn = await oracledb.getConnection({ user, password, connectString });
+  try {
+    const result = await conn.execute(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN p.status = 'ACTIVE' AND INSTR(UPPER(p.name), UPPER(:keyword)) > 0
+                       THEN 1 ELSE 0 END) AS filtered_total
+         FROM products p
+        WHERE p.shop_id = (
+          SELECT s.shop_id FROM shops s JOIN users u ON u.user_id = s.owner_id
+           WHERE u.email = :email
+        )`,
+      { email: "seller1@bkmart.vn", keyword: "a" },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT },
+    );
+    return { total: result.rows[0].TOTAL, filteredTotal: result.rows[0].FILTERED_TOTAL ?? 0 };
+  } finally { await conn.close(); }
 }
 
 console.log(`Smoke test ${BASE}\n`);
@@ -144,15 +169,20 @@ const sampleProduct = {
   tags: ["laptop", "Smoke"],
 };
 
-await check("F1 GET /seller/products: 40 sản phẩm của shop + summary theo trạng thái", async () => {
+await check("F1 GET /seller/products: summary khớp số sản phẩm thật trong Oracle + phân trang", async () => {
   const r = await call("GET", "/seller/products?pageSize=5&sort=bestSelling", { token: sellerToken });
-  expect(r.status === 200 && r.data.items.length === 5 && r.data.summary.total === 40, `${r.status} ${JSON.stringify(r.data).slice(0, 200)}`);
-  expect(r.data.items[0].soldCount >= r.data.items[4].soldCount, "sort bestSelling sai");
+  const expected = await sellerProductCounts();
+  expect(r.status === 200 && r.data.items.length === 5 && r.data.summary.total === expected.total && r.data.total === expected.total,
+    `${r.status} expected Oracle total=${expected.total}, API total=${r.data?.total}, summary=${r.data?.summary?.total}`);
+  expect(r.data.items.every((product, index, items) => index === 0 || items[index - 1].soldCount >= product.soldCount), "sort bestSelling sai");
 });
 
 await check("F1 GET /seller/products lọc kết hợp (status + q) chỉ trả đúng điều kiện", async () => {
   const r = await call("GET", "/seller/products?status=ACTIVE&q=a&pageSize=100", { token: sellerToken });
-  expect(r.status === 200 && r.data.items.every((p) => p.status === "ACTIVE" && /a/i.test(p.name)), `${r.status}`);
+  const expected = await sellerProductCounts();
+  expect(r.status === 200 && r.data.total === expected.filteredTotal && r.data.items.length === Math.min(100, expected.filteredTotal)
+    && r.data.items.every((p) => p.status === "ACTIVE" && /a/i.test(p.name)),
+    `${r.status} expected Oracle filtered=${expected.filteredTotal}, API total=${r.data?.total}, items=${r.data?.items?.length}`);
 });
 
 await check("F1 gợi ý thuộc tính danh mục Laptop lấy từ Mongo (cpu, ram, ...)", async () => {
@@ -251,6 +281,106 @@ await check("F2 người mua mở shop -> role SELLER + token mới; trùng tên
   expect(dup.status === 409, `trùng tên: ${dup.status}`);
   const again = await call("POST", "/shops", { token: r.data.token, body: { name: "Shop thứ hai" } });
   expect(again.status === 403, `seller mở shop lần 2: ${again.status}`);
+});
+
+// ======================= TV3 · F5 giỏ hàng =======================
+let cartSmokeProductId;
+let cartSmokeShopId;
+let cartBaselineCount = 0;
+const cartSmokeProduct = {
+  ...sampleProduct,
+  name: `Sản phẩm Cart Smoke ${Date.now()}`,
+  price: 123000,
+  stock: 3,
+  description: "Sản phẩm tạm để kiểm tra API giỏ hàng; được xóa ở cuối smoke test",
+  images: ["https://picsum.photos/seed/cart-smoke/800/800"],
+  variants: [],
+  tags: ["cart-smoke"],
+};
+
+await check("F5 GET /cart không token -> 401", async () => {
+  const r = await call("GET", "/cart");
+  expect(r.status === 401 && r.data.error.code === "UNAUTHORIZED", `status ${r.status} ${JSON.stringify(r.data)}`);
+});
+
+await check("F5 thêm món rồi GET: trả item đúng và gom theo shop", async () => {
+  const before = await call("GET", "/cart", { token: buyerToken });
+  expect(before.status === 200, `GET trước: ${before.status} ${JSON.stringify(before.data)}`);
+  cartBaselineCount = before.data.summary.itemCount;
+
+  const created = await call("POST", "/seller/products", { token: sellerToken, body: cartSmokeProduct });
+  cartSmokeProductId = created.data?.productId;
+  cartSmokeShopId = created.data?.shopId;
+  expect(created.status === 201 && cartSmokeProductId && cartSmokeShopId, `tạo SP: ${created.status} ${JSON.stringify(created.data)}`);
+
+  const added = await call("POST", "/cart/items", {
+    token: buyerToken,
+    body: { productId: cartSmokeProductId, quantity: 2 },
+  });
+  expect(added.status === 201, `thêm cart: ${added.status} ${JSON.stringify(added.data)}`);
+
+  const got = await call("GET", "/cart", { token: buyerToken });
+  const shop = got.data?.shops?.find((x) => x.shopId === cartSmokeShopId);
+  const item = shop?.items?.find((x) => x.productId === cartSmokeProductId);
+  expect(got.status === 200 && shop && item, `GET cart: ${got.status} ${JSON.stringify(got.data)}`);
+  expect(item.quantity === 2 && item.stock === 3 && item.available && item.selected, JSON.stringify(item));
+  expect(got.data.summary.itemCount === cartBaselineCount + 2, `itemCount ${got.data.summary.itemCount}, baseline ${cartBaselineCount}`);
+});
+
+await check("F5 hai POST đồng thời không trùng document/item và không lộ Mongo 11000", async () => {
+  expect(cartSmokeProductId, "test tạo sản phẩm cart trước đó chưa thành công");
+  const responses = await Promise.all([
+    call("POST", "/cart/items", { token: sellerToken, body: { productId: cartSmokeProductId, quantity: 1 } }),
+    call("POST", "/cart/items", { token: sellerToken, body: { productId: cartSmokeProductId, quantity: 1 } }),
+  ]);
+  expect(responses.every((r) => r.status === 200 || r.status === 201), JSON.stringify(responses));
+  expect(responses.some((r) => r.status === 201), `không có request tạo item: ${responses.map((r) => r.status)}`);
+
+  const got = await call("GET", "/cart", { token: sellerToken });
+  const matches = (got.data?.shops || []).flatMap((shop) => shop.items || [])
+    .filter((item) => item.productId === cartSmokeProductId);
+  expect(got.status === 200 && matches.length === 1 && matches[0].quantity === 2, `${got.status} ${JSON.stringify(matches)}`);
+  const removed = await call("DELETE", `/cart/items/${cartSmokeProductId}`, { token: sellerToken });
+  expect(removed.status === 204, `dọn cart seller: ${removed.status}`);
+});
+
+await check("F5 PATCH cùng lúc quantity + selected bằng $set/arrayFilters", async () => {
+  expect(cartSmokeProductId, "test tạo sản phẩm cart trước đó chưa thành công");
+  const r = await call("PATCH", `/cart/items/${cartSmokeProductId}`, {
+    token: buyerToken,
+    body: { quantity: 3, selected: false },
+  });
+  const item = (r.data?.shops || []).flatMap((shop) => shop.items || [])
+    .find((x) => x.productId === cartSmokeProductId);
+  expect(r.status === 200 && item?.quantity === 3 && item.selected === false, `${r.status} ${JSON.stringify(item)}`);
+  expect(r.data.summary.itemCount === cartBaselineCount + 3, `itemCount ${r.data.summary.itemCount}`);
+});
+
+await check("F5 PATCH số lượng vượt tồn kho -> 409 và không làm đổi cart", async () => {
+  expect(cartSmokeProductId, "test tạo sản phẩm cart trước đó chưa thành công");
+  const bad = await call("PATCH", `/cart/items/${cartSmokeProductId}`, {
+    token: buyerToken,
+    body: { quantity: 4, selected: true },
+  });
+  expect(bad.status === 409 && bad.data.error.details.stock === 3, `${bad.status} ${JSON.stringify(bad.data)}`);
+
+  const got = await call("GET", "/cart", { token: buyerToken });
+  const item = (got.data?.shops || []).flatMap((shop) => shop.items || [])
+    .find((x) => x.productId === cartSmokeProductId);
+  expect(item?.quantity === 3 && item.selected === false, JSON.stringify(item));
+});
+
+await check("F5 DELETE item -> 204, cart và sản phẩm test được dọn sạch", async () => {
+  expect(cartSmokeProductId, "test tạo sản phẩm cart trước đó chưa thành công");
+  const removed = await call("DELETE", `/cart/items/${cartSmokeProductId}`, { token: buyerToken });
+  const after = await call("GET", "/cart", { token: buyerToken });
+  const productRemoved = await call("DELETE", `/seller/products/${cartSmokeProductId}`, { token: sellerToken });
+  const remains = (after.data?.shops || []).flatMap((shop) => shop.items || [])
+    .some((item) => item.productId === cartSmokeProductId);
+  expect(removed.status === 204, `xóa cart: ${removed.status} ${JSON.stringify(removed.data)}`);
+  expect(after.status === 200 && !remains && after.data.summary.itemCount === cartBaselineCount,
+    `cart sau xóa: ${after.status} ${JSON.stringify(after.data)}`);
+  expect(productRemoved.status === 204, `dọn sản phẩm: ${productRemoved.status} ${JSON.stringify(productRemoved.data)}`);
 });
 
 // ===== TV2 · F3 + F4 =====
@@ -414,6 +544,11 @@ await check("F9 /stats/shop/*: seller xem được shop mình; người mua -> 4
   expect(top.status === 200 && top.data.items.every((p) => p.soldQty > top.data.avgQty), `top ${top.status}`);
   expect(denied.status === 403, `buyer: ${denied.status}`);
 });
+
+// ===== TV3 · F6 đặt hàng + F7 đơn hàng =====
+// F6/F7 dùng fixture biệt lập, kiểm tra transaction bằng dữ liệu thật trong cả hai DB.
+const { runOrderSmoke } = await import("./order-smoke.js");
+await runOrderSmoke({ call, check, expect });
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

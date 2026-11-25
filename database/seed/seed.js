@@ -66,6 +66,7 @@ async function insertRows(conn, table, rows, returningCol) {
 
 // Bảng con trước, bảng cha sau. Cột thứ 2 = cột IDENTITY cần reset.
 const ORACLE_TABLES = [
+  ["checkout_requests"],
   ["payments", "payment_id"], ["flash_sale_purchases"], ["order_items"], ["orders", "order_id"],
   ["flash_sales", "flash_sale_id"], ["vouchers", "voucher_id"], ["products", "product_id"],
   ["categories", "category_id"], ["shops", "shop_id"], ["users", "user_id"],

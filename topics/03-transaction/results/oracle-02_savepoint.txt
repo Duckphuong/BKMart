@@ -1,0 +1,3 @@
+Voucher exhausted: rollback voucher portion, keep full-price order.
+{"ORDER_ID":201,"TOTAL":100000,"VOUCHER_ID":null,"AMOUNT":100000}
+PASS: optional voucher savepoint

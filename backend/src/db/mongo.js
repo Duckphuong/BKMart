@@ -13,7 +13,7 @@ let client;
 let db;
 
 export async function initMongo() {
-  client = new MongoClient(env.mongo.uri, { maxPoolSize: 20 });
+  client = new MongoClient(env.mongo.uri, { maxPoolSize: 20, ...env.mongo.connectionOptions });
   await client.connect();
   db = client.db(env.mongo.db);
   await db.command({ ping: 1 });

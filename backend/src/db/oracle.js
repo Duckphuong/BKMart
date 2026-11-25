@@ -60,7 +60,10 @@ export async function query(sql, binds = {}, options = {}) {
     const r = await exec(conn, sql, binds, { autoCommit: true, ...options });
     return options.raw ? r : r.rows;
   } finally {
-    await conn.close();
+    // Releasing the connection is secondary to the query outcome. A failed release
+    // must not hide the SQL error or turn an already committed DML into a failure.
+    try { await conn.close(); }
+    catch (releaseError) { console.error("[oracle] query connection release failed:", releaseError); }
   }
 }
 
@@ -77,10 +80,16 @@ export async function withTransaction(fn) {
     await conn.commit();
     return result;
   } catch (err) {
-    await conn.rollback();
+    // A disconnected session may also reject rollback. Preserve the original
+    // business/commit error so callers can identify the item or retry the same key.
+    try { await conn.rollback(); }
+    catch (rollbackError) { console.error("[oracle] rollback after transaction failure failed:", rollbackError); }
     throw err;
   } finally {
-    await conn.close();
+    // At this point the transaction has either committed or retained its original
+    // error. Release failures are logged without replacing either outcome.
+    try { await conn.close(); }
+    catch (releaseError) { console.error("[oracle] transaction connection release failed:", releaseError); }
   }
 }
 

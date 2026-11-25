@@ -1,0 +1,4 @@
+{"dbms":"Oracle","assertion":"committed marker survives","row":{"MARKER":"COMMITTED_BEFORE_KILL","CREATED_AT":"2026-11-13T12:54:26.396Z"}}
+{"dbms":"Oracle","assertion":"uncommitted marker is absent","count":0}
+{"dbms":"MongoDB","assertion":"majority+j marker survives","row":{"_id":"MAJORITY_BEFORE_KILL","createdAt":"2026-11-13T12:54:26.542Z","writeConcern":{"w":"majority","j":true}}}
+{"dbms":"MongoDB","observationOnly":"w:1+j:false may survive or may be lost","row":{"_id":"W1_BEFORE_KILL","createdAt":"2026-11-13T12:54:26.533Z","writeConcern":{"w":1,"j":false}}}

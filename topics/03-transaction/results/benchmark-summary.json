@@ -1,0 +1,50 @@
+[
+  {
+    "label": "[Oracle] checkout autocommit",
+    "dbms": "Oracle",
+    "mode": "autocommit",
+    "runs": 1000,
+    "rows": 1,
+    "avgMs": 5.98,
+    "p50Ms": 5.32,
+    "p95Ms": 9.79,
+    "minMs": 3.87,
+    "maxMs": 24.39
+  },
+  {
+    "label": "[Oracle] checkout transaction",
+    "dbms": "Oracle",
+    "mode": "transaction",
+    "runs": 1000,
+    "rows": 1,
+    "avgMs": 4.23,
+    "p50Ms": 3.65,
+    "p95Ms": 7.34,
+    "minMs": 2.63,
+    "maxMs": 19.42
+  },
+  {
+    "label": "[Mongo] checkout separate writes",
+    "dbms": "MongoDB",
+    "mode": "separate_writes",
+    "runs": 1000,
+    "rows": 1,
+    "avgMs": 7.06,
+    "p50Ms": 6.71,
+    "p95Ms": 9.87,
+    "minMs": 4.44,
+    "maxMs": 15.17
+  },
+  {
+    "label": "[Mongo] checkout transaction",
+    "dbms": "MongoDB",
+    "mode": "transaction",
+    "runs": 1000,
+    "rows": 1,
+    "avgMs": 5.06,
+    "p50Ms": 4.71,
+    "p95Ms": 7.74,
+    "minMs": 3.19,
+    "maxMs": 17.14
+  }
+]

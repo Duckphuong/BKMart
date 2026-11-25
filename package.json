@@ -16,6 +16,12 @@
     "db:reset": "npm run db:schema && npm run db:seed",
     "dev:backend": "npm run dev -w backend",
     "smoke": "npm run smoke -w backend",
+    "smoke:orders": "node backend/scripts/order-smoke.js",
+    "smoke:recovery": "node backend/scripts/recovery-smoke.js",
+    "test:orders": "node --experimental-test-module-mocks --test backend/test/*.test.js",
+    "test:topic": "node --test database/sql-script.test.mjs topics/03-transaction/preflight.test.mjs",
+    "db:migrate": "node backend/scripts/migrate.js",
+    "cart:reconcile": "node backend/scripts/reconcile-carts.js",
     "dev:frontend": "npm run dev -w frontend",
     "topic": "node topics/_tools/run-topic.mjs"
   }

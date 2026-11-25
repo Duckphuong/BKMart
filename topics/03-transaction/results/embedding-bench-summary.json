@@ -1,0 +1,26 @@
+[
+  {
+    "label": "[Mongo] items normalized + transaction",
+    "dbms": "MongoDB",
+    "mode": "normalized_items_transaction",
+    "runs": 1000,
+    "rows": 1,
+    "avgMs": 7.17,
+    "p50Ms": 6.52,
+    "p95Ms": 11.03,
+    "minMs": 4.67,
+    "maxMs": 21.63
+  },
+  {
+    "label": "[Mongo] items embedded + transaction",
+    "dbms": "MongoDB",
+    "mode": "embedded_items_transaction",
+    "runs": 1000,
+    "rows": 1,
+    "avgMs": 5.82,
+    "p50Ms": 5.43,
+    "p95Ms": 8.57,
+    "minMs": 3.89,
+    "maxMs": 21.48
+  }
+]

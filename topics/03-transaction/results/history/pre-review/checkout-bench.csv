@@ -1,0 +1,5 @@
+label,dbms,mode,runs,rows,avgMs,p50Ms,p95Ms,minMs,maxMs
+[Oracle] checkout autocommit,Oracle,autocommit,1000,1,5.29,5.09,6.63,4.31,15.46
+[Oracle] checkout transaction,Oracle,transaction,1000,1,4.13,4.09,4.69,3.46,9.68
+[Mongo] checkout separate writes,MongoDB,separate_writes,1000,1,8.16,7.93,10.05,5.33,30.29
+[Mongo] checkout transaction,MongoDB,transaction,1000,1,6.36,5.97,8.2,4.27,28.1

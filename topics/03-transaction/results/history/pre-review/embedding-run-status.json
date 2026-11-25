@@ -1,0 +1,34 @@
+{
+  "startedAt": "2026-11-13T13:19:29.390Z",
+  "runs": 1000,
+  "warmup": 1,
+  "status": "passed",
+  "database": "bkmart_verify_f5f7",
+  "records": [
+    {
+      "label": "[Mongo] items normalized + transaction",
+      "dbms": "MongoDB",
+      "mode": "normalized_items_transaction",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 7.63,
+      "p50Ms": 7.07,
+      "p95Ms": 11.09,
+      "minMs": 4.81,
+      "maxMs": 42.7
+    },
+    {
+      "label": "[Mongo] items embedded + transaction",
+      "dbms": "MongoDB",
+      "mode": "embedded_items_transaction",
+      "runs": 1000,
+      "rows": 1,
+      "avgMs": 5.86,
+      "p50Ms": 5.5,
+      "p95Ms": 8.58,
+      "minMs": 3.8,
+      "maxMs": 16.29
+    }
+  ],
+  "finishedAt": "2026-11-13T13:19:43.021Z"
+}

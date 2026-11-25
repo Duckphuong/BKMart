@@ -1,0 +1,4 @@
+TOPOLOGY {"replicaSet":"rs0","members":1}
+ACKNOWLEDGED {"marker":"W1_BEFORE_KILL","writeConcern":{"w":1,"j":false}}
+ACKNOWLEDGED {"marker":"MAJORITY_BEFORE_KILL","writeConcern":{"w":"majority","j":true}}
+Single-node replica set: majority = 1 node; this is not high availability. A crash experiment cannot promise loss for w:1, even with j:false.

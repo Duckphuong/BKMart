@@ -191,7 +191,8 @@ Quy ước của runner (`topics/_tools/run-topic.mjs`):
 - `.js` chạy bằng mongosh.
 
 Mỗi topic có `README.md` là bản nháp chương báo cáo, viết theo [topics/_TEMPLATE.md](topics/_TEMPLATE.md).
-Đã xong: [01-storage](topics/01-storage/README.md), [06-backup-recovery](topics/06-backup-recovery/README.md) (TV1).
+Đã xong: [01-storage](topics/01-storage/README.md), [03-transaction](topics/03-transaction/README.md) (TV3),
+[06-backup-recovery](topics/06-backup-recovery/README.md) (TV1).
 
 > `topics/06-backup-recovery/oracle/03_rman_pitr.sh` bật ARCHIVELOG (khởi động lại Oracle ở lần chạy đầu)
 > và đưa PDB về thời điểm trước sự cố. Chỉ chạy khi không có ai đang demo trên DB.
