@@ -1,0 +1,105 @@
+# 04-concurrency/oracle/01_two_sessions.sh — chạy lúc 14:24:29 14/11/2026 (173965 ms)
+
+======================================================================
+==== 1. LOST UPDATE: 2 nguoi cung mua san pham 1, doc ton kho roi moi ghi
+======================================================================
+---- S1 ----
+14:21:59.14  S1 doc stock = 10
+14:22:01.16  S1 ghi stock = 9, COMMIT
+---- S2 ----
+14:22:00.14  S2 doc stock = 10	(S1 chua commit -> doc ban cu, khong bi chan)
+14:22:02.15  S2 UPDATE ... (phai cho S1 nha khoa dong)
+14:22:02.15  S2 ghi stock = 9, COMMIT
+
+PRODUCT_ID NAME 		  STOCK_CUOI SO_DON_BAN_DUOC
+---------- ---------------------- ---------- ---------------
+	 1 Tai nghe A (flash)		   9		   2
+         2 Sạc nhanh B (flash)            10               0
+>> Ban duoc 2 don nhung stock chi giam 1 (10 -> 9): cap nhat cua S1 bi S2 GHI DE = LOST UPDATE.
+
+======================================================================
+==== 2. CACH SUA: UPDATE nguyen tu co dieu kien (stock = stock - 1 WHERE stock > 0)
+======================================================================
+---- S1 ----
+14:22:25.63  S1 UPDATE ... SET stock = stock - 1 WHERE stock > 0
+14:22:25.65  S1 rowcount = 1, giu khoa 2 giay roi COMMIT
+---- S2 ----
+14:22:26.63  S2 UPDATE ... SET stock = stock - 1 WHERE stock > 0
+14:22:27.65  S2 rowcount = 1, giu khoa 2 giay roi COMMIT
+
+PRODUCT_ID NAME 		  STOCK_CUOI SO_DON_BAN_DUOC
+---------- ---------------------- ---------- ---------------
+	 1 Tai nghe A (flash)		   8		   2
+         2 Sạc nhanh B (flash)            10               0
+>> S2 cho S1 commit, roi Oracle DANH GIA LAI dieu kien tren ban moi nhat (write consistency): stock 10 -> 8, dung 2 don.
+
+======================================================================
+==== 3a. NON-REPEATABLE READ o READ COMMITTED
+======================================================================
+---- S1 ----
+14:22:53.20  S1 (READ COMMITTED) lan doc 1: stock = 10
+14:22:56.21  S1 (READ COMMITTED) lan doc 2: stock = 7  <-- KHAC lan 1
+---- S2 ----
+14:22:54.20  S2 ban 3 suat san pham 2 va COMMIT
+
+======================================================================
+==== 3b. Cung kich ban o SERIALIZABLE: doc lap lai giong nhau, ghi de -> ORA-08177
+======================================================================
+---- S1 ----
+14:23:11.94  S1 (SERIALIZABLE) lan doc 1: stock = 10
+14:23:14.94  S1 (SERIALIZABLE) lan doc 2: stock = 10  (van la snapshot luc bat dau transaction)
+14:23:14.94  S1 thu UPDATE dong ma S2 da sua sau khi S1 bat dau ...
+14:23:14.95  S1 LOI: ORA-08177: can't serialize access for this transaction
+14:23:14.95  S1 ROLLBACK -> ung dung phai thu lai transaction (retry)
+---- S2 ----
+14:23:12.90  S2 ban 3 suat san pham 2 va COMMIT
+
+======================================================================
+==== 4. NGUOI DOC KHONG BI NGUOI GHI CHAN (MVCC dung undo)
+======================================================================
+---- S1 ----
+14:23:30.61  S1 UPDATE stock = 0 (giu khoa dong, CHUA commit trong 3 giay)
+14:23:33.61  S1 ROLLBACK
+---- S2 ----
+14:23:31.59  S2 SELECT stock (dong dang bi S1 khoa)...
+14:23:31.59  S2 doc duoc ngay stock = 10 (ban da commit, dung undo dung lai) - khong phai cho
+
+======================================================================
+==== 5. DEADLOCK: 2 gio hang cung co san pham 1 va 2, khoa theo thu tu nguoc nhau
+======================================================================
+---- S1 ----
+14:23:49.32  S1 khoa san pham 1
+14:23:51.32  S1 xin khoa san pham 2 ...
+14:23:54.80  S1 LOI: ORA-00060: deadlock detected while waiting for resource
+14:23:54.80  S1 ROLLBACK
+---- S2 ----
+14:23:49.83  S2 khoa san pham 2
+14:23:51.83  S2 xin khoa san pham 1 ...
+14:23:54.80  S2 da khoa ca 2, COMMIT
+>> Oracle tu phat hien chu trinh cho (~3 giay), huy CAU LENH cua 1 session (ORA-00060); session kia di tiep.
+>> Cach tranh: luon khoa san pham theo product_id TANG DAN (backend checkout sap xep truoc khi UPDATE).
+
+======================================================================
+==== 6. FOR UPDATE NOWAIT va SKIP LOCKED (chia suat cho nhieu worker)
+======================================================================
+---- S1 ----
+14:24:10.57  S1 giu slot 1
+14:24:10.57  S1 giu slot 2
+14:24:10.57  S1 giu slot 3
+---- S2 ----
+14:24:11.57  S2 FOR UPDATE NOWAIT slot 1 -> ORA-00054: Failed to acquire a lock (Type: "TX", Name: "Transaction", Description: "Lock held by a transaction to allow other transactions to wait for it")
+because it is currently held by another session. The resource being locked can be identified by 393246 ("usn<<16 | slot") and 578 ("sequence")
+ORA-40097: Failure to acquire row lock, currently held by
+transaction ID 6.30.578
+14:24:11.59  S2 (SKIP LOCKED) lay duoc slot 4 ngay, khong cho
+14:24:11.59  S2 (SKIP LOCKED) lay duoc slot 5 ngay, khong cho
+14:24:11.59  S2 (SKIP LOCKED) lay duoc slot 6 ngay, khong cho
+
+   SLOT_ID TAKEN_BY
+---------- ------------------------------
+	 1 S1
+	 2 S1
+	 3 S1
+	 4 S2
+	 5 S2
+	 6 S2

@@ -1,0 +1,32 @@
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.stat-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; border-left: 4px solid var(--brand); min-width: 0; }
+.stat-card.stat-accent { border-left-color: var(--accent); }
+.stat-card.stat-success { border-left-color: var(--success); }
+.stat-card.stat-warning { border-left-color: var(--warning); }
+.stat-label { font-size: 13px; color: var(--text-muted); }
+.stat-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-hint { font-size: 12.5px; }
+.stat-up { color: var(--success); font-weight: 600; }
+.stat-down { color: var(--danger); font-weight: 600; }
+
+.chart svg { width: 100%; height: auto; display: block; }
+.chart-grid { stroke: var(--border); stroke-width: 1; }
+.chart-axis { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-bar { fill: var(--brand); opacity: .85; transition: opacity .15s; }
+.chart-bar.is-active { opacity: 1; fill: var(--brand-dark); }
+.chart g:focus { outline: none; }
+.chart-tip { font-size: 13px; min-height: 20px; margin-top: 4px; }
+
+.hbars { display: flex; flex-direction: column; gap: 8px; }
+.hbar { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; }
+.hbar-track { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+.hbar-fill { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.hbar-success { background: var(--success); }
+.hbar-warning { background: var(--warning); }
+.hbar-danger { background: var(--danger); }
+.hbar-value { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 40px; text-align: right; }
+
+.dash-cols { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .dash-cols { grid-template-columns: 1fr; } }
+.dash-stack { display: flex; flex-direction: column; gap: 16px; }
+.range-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
