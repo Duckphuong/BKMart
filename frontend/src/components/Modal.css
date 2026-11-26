@@ -5,5 +5,6 @@
 .modal-x { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--text-muted); padding: 0 4px; }
 .modal-body { padding: 16px 18px; overflow-y: auto; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
-.btn-danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
-.btn-danger-solid:hover { background: var(--danger); filter: brightness(.92); }
+/* .btn.btn-danger-solid: tăng độ ưu tiên vì Modal.css được nạp trước global.css, nếu không nền trắng của .btn sẽ đè lên */
+.btn.btn-danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.btn-danger-solid:hover { background: var(--danger); filter: brightness(.92); }
