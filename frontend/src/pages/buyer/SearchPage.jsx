@@ -37,6 +37,8 @@ export default function SearchPage() {
   const inStock = searchParams.get("inStock") === "1";
   const sort = searchParams.get("sort") || "popular";
   const page = Number(searchParams.get("page")) || 1;
+  const shopId = searchParams.get("shopId") || "";
+  const shopName = searchParams.get("shopName") || "";
 
   const [minPriceInput, setMinPriceInput] = useState(minPrice);
   const [maxPriceInput, setMaxPriceInput] = useState(maxPrice);
@@ -62,8 +64,9 @@ export default function SearchPage() {
         sort,
         page,
         pageSize: 20,
+        shopId: shopId || undefined,
       }),
-    [q, categoryId, minPrice, maxPrice, minRating, inStock, sort, page]
+    [q, categoryId, minPrice, maxPrice, minRating, inStock, sort, page, shopId]
   );
 
   function updateParams(patch) {
@@ -95,6 +98,11 @@ export default function SearchPage() {
   function clearAllFilters() {
     const next = new URLSearchParams();
     if (q) next.set("q", q);
+    // Đang xem sản phẩm của một shop thì giữ bộ lọc shop khi xóa các bộ lọc khác
+    if (shopId) {
+      next.set("shopId", shopId);
+      if (shopName) next.set("shopName", shopName);
+    }
     setSearchParams(next);
   }
 
@@ -239,6 +247,11 @@ export default function SearchPage() {
               {q ? (
                 <span>
                   Kết quả tìm kiếm cho <strong>“{q}”</strong>
+                  {shopId && <> trong <strong>{shopName || `Shop #${shopId}`}</strong></>}
+                </span>
+              ) : shopId ? (
+                <span>
+                  Sản phẩm của <strong>{shopName || `Shop #${shopId}`}</strong>
                 </span>
               ) : (
                 <strong>Tất cả sản phẩm</strong>

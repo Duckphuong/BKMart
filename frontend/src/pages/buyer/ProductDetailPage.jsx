@@ -307,7 +307,10 @@ export default function ProductDetailPage() {
           )}
         </div>
         <span className="spacer" />
-        <Link to={`/search?q=${encodeURIComponent(product.shop?.name || "")}`} className="btn btn-sm">
+        <Link
+          to={`/search?shopId=${product.shop?.id}&shopName=${encodeURIComponent(product.shop?.name || "")}`}
+          className="btn btn-sm"
+        >
           Xem sản phẩm của Shop
         </Link>
       </section>
