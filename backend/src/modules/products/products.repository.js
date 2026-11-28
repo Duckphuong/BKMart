@@ -62,14 +62,16 @@ export function searchProducts({
     limit,
   };
 
-  let keywordClause = "(:q IS NULL OR UPPER(p.name) LIKE '%' || UPPER(:q) || '%')";
+  // Từ khóa khớp tên sản phẩm HOẶC tên shop (ô tìm kiếm ghi "Tìm sản phẩm, thương hiệu, shop...")
+  const nameOrShop = "(UPPER(p.name) LIKE '%' || UPPER(:q) || '%' OR UPPER(s.name) LIKE '%' || UPPER(:q) || '%')";
+  let keywordClause = `(:q IS NULL OR ${nameOrShop})`;
   if (q && mongoProductIds.length > 0) {
     const idPlaceholders = mongoProductIds.map((id, idx) => {
       const key = `mid${idx}`;
       binds[key] = id;
       return `:${key}`;
     });
-    keywordClause = `(UPPER(p.name) LIKE '%' || UPPER(:q) || '%' OR p.product_id IN (${idPlaceholders.join(", ")}))`;
+    keywordClause = `(${nameOrShop} OR p.product_id IN (${idPlaceholders.join(", ")}))`;
   }
 
   const orderBy = SORTS[sort] ?? SORTS.popular;

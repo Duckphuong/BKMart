@@ -100,6 +100,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.flash-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px dashed var(--danger);
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  font-size: 14px;
+}
+.flash-note .btn { margin-left: auto; }
+
 .product-price-original {
   font-size: 15px;
   color: var(--text-muted);

@@ -8,20 +8,20 @@ import "./ProductCard.css";
 
 export default function ProductCard({ product }) {
   const { productId, name, price, salePrice, thumbnailUrl, soldCount, ratingAvg, stock } = product;
-  const finalPrice = salePrice ?? price;
-  const off = discountPercent(price, finalPrice);
+  // Giá chính = giá mua qua giỏ hàng. Giá flash sale chỉ mua được ở trang Flash Sale nên hiện thành nhãn riêng.
+  const off = salePrice != null ? discountPercent(price, salePrice) : 0;
   return (
     <Link to={`/products/${productId}`} className="product-card">
       <div className="product-thumb">
         <img src={thumbnailUrl} alt="" loading="lazy" />
-        {off > 0 && <span className="product-off">-{off}%</span>}
+        {off > 0 && <span className="product-off">Flash -{off}%</span>}
         {stock === 0 && <span className="product-soldout">Hết hàng</span>}
       </div>
       <div className="product-info">
         <div className="product-name" title={name}>{name}</div>
         <div className="product-bottom">
-          <span className="price">{formatVND(finalPrice)}</span>
-          {off > 0 && <s className="muted product-old">{formatVND(price)}</s>}
+          <span className="price">{formatVND(price)}</span>
+          {off > 0 && <span className="product-flash">Flash sale {formatVND(salePrice)}</span>}
         </div>
         <div className="product-meta">
           {ratingAvg > 0 && <Rating value={ratingAvg} size={11} />}

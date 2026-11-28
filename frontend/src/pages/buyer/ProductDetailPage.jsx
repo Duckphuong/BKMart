@@ -74,11 +74,12 @@ export default function ProductDetailPage() {
   if (!product) return null;
 
   const variants = product.details?.variants || [];
-  const selectedVariant = variants[selectedVariantIndex] || null;
-  const priceDelta = selectedVariant?.priceDelta || 0;
-  const basePrice = (product.price || 0) + priceDelta;
-  const currentPrice = (product.salePrice ?? product.price) + priceDelta;
-  const offPercent = discountPercent(basePrice, currentPrice);
+  // Giá hiển thị = đúng giá sẽ tính khi mua qua giỏ hàng (PRODUCTS.price).
+  // Giỏ hàng/đơn hàng chưa lưu phân loại nên không cộng priceDelta; giá flash sale chỉ áp dụng
+  // khi mua ở trang Flash Sale (mỗi người 1 suất), nên hiện thành dòng riêng bên dưới.
+  const currentPrice = product.price || 0;
+  const flash = product.flashSale && product.flashSale.sold < product.flashSale.quantity ? product.flashSale : null;
+  const flashOff = flash ? discountPercent(currentPrice, flash.salePrice) : 0;
 
   const summary = reviewsData?.summary || product.reviewSummary || {
     ratingAvg: product.ratingAvg || 0,
@@ -89,7 +90,7 @@ export default function ProductDetailPage() {
   async function handleAddToCart(goToCart = false) {
     if (!user) {
       toast.info("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng");
-      navigate("/login");
+      navigate("/login", { state: { from: `/products/${id}` } }); // đăng nhập xong quay lại đúng sản phẩm
       return;
     }
     setAddingCart(true);
@@ -102,11 +103,7 @@ export default function ProductDetailPage() {
       window.dispatchEvent(new Event("bkmart:cart-updated"));
       if (goToCart) navigate("/cart");
     } catch (err) {
-      if (err.status === 404) {
-        toast.info("API giỏ hàng (/api/cart/items của TV3) đang chờ tích hợp");
-      } else {
-        toast.error(err.message);
-      }
+      toast.error(err.message);
     } finally {
       setAddingCart(false);
     }
@@ -188,13 +185,16 @@ export default function ProductDetailPage() {
 
           <div className="product-price-box">
             <span className="product-price-current">{formatVND(currentPrice)}</span>
-            {offPercent > 0 && (
-              <>
-                <span className="product-price-original">{formatVND(basePrice)}</span>
-                <span className="badge badge-danger">-{offPercent}% FLASH SALE</span>
-              </>
-            )}
           </div>
+          {flash && (
+            <div className="flash-note">
+              <span className="badge badge-danger">FLASH SALE -{flashOff}%</span>
+              <span>
+                Giá <strong>{formatVND(flash.salePrice)}</strong> · còn {formatNumber(flash.quantity - flash.sold)} suất, mỗi người 1 suất
+              </span>
+              <Link to="/flash-sale" className="btn btn-sm btn-accent">Mua giá flash sale</Link>
+            </div>
+          )}
 
           {/* Chọn biến thể (từ MongoDB product_details.variants) */}
           {variants.length > 0 && (
@@ -211,11 +211,14 @@ export default function ProductDetailPage() {
                       onClick={() => setSelectedVariantIndex(idx)}
                     >
                       {label}
-                      {v.priceDelta ? ` (${v.priceDelta > 0 ? "+" : ""}${formatVND(v.priceDelta)})` : ""}
                     </button>
                   );
                 })}
               </div>
+              <span />
+              <span className="muted" style={{ fontSize: 13 }}>
+                Các mẫu cùng giá. Hãy ghi mẫu bạn chọn vào ô “Ghi chú” khi đặt hàng.
+              </span>
             </div>
           )}
 
