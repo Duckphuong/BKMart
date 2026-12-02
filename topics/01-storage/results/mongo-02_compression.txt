@@ -1,17 +1,15 @@
-# 01-storage/mongo/02_compression.js — chạy lúc 06:31:12 19/10/2026 (24023 ms)
-
 ==== 2.3 Dung lượng (dataSize = BSON chưa nén) ====
-exp_desc_none          data=  62.9 MB  disk=  67.7 MB  (100.0% so với none)  nạp= 2104 ms
-exp_desc_snappy        data=  62.9 MB  disk=  14.0 MB  ( 20.7% so với none)  nạp= 2564 ms
-exp_desc_zlib          data=  62.9 MB  disk=   7.0 MB  ( 10.4% so với none)  nạp= 1682 ms
-exp_desc_zstd          data=  62.9 MB  disk=   7.0 MB  ( 10.4% so với none)  nạp= 1517 ms
-exp_desc_zstd_sorted   data=  62.9 MB  disk=   4.7 MB  (  6.9% so với none)  nạp= 2016 ms
+exp_desc_none          data=  62.9 MB  disk=  67.7 MB  (100.0% so với none)  nạp= 1963 ms
+exp_desc_snappy        data=  62.9 MB  disk=  13.9 MB  ( 20.6% so với none)  nạp= 1557 ms
+exp_desc_zlib          data=  62.9 MB  disk=   7.0 MB  ( 10.4% so với none)  nạp= 1749 ms
+exp_desc_zstd          data=  62.9 MB  disk=   7.0 MB  ( 10.4% so với none)  nạp= 1564 ms
+exp_desc_zstd_sorted   data=  62.9 MB  disk=   4.7 MB  (  6.9% so với none)  nạp= 2382 ms
 
 ==== 2.4 Đọc toàn bộ collection (full scan) với regex trên description ====
-exp_desc_none          rows=66667  avg=  130.8 ms
-exp_desc_snappy        rows=66667  avg=  127.8 ms
-exp_desc_zlib          rows=66667  avg=  124.6 ms
-exp_desc_zstd          rows=66667  avg=  127.0 ms
-exp_desc_zstd_sorted   rows=66667  avg=  135.6 ms
+exp_desc_none          rows=66667  avg=  117.4 ms
+exp_desc_snappy        rows=66667  avg=  117.2 ms
+exp_desc_zlib          rows=66667  avg=  116.4 ms
+exp_desc_zstd          rows=66667  avg=  115.2 ms
+exp_desc_zstd_sorted   rows=66667  avg=  110.0 ms
 
 Ghi chú: dữ liệu trong cache WiredTiger luôn ở dạng GIẢI NÉN; nén chỉ áp dụng khi ghi xuống đĩa.

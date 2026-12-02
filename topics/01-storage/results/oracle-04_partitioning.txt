@@ -1,8 +1,6 @@
-# 01-storage/oracle/04_partitioning.sql — chạy lúc 06:30:45 19/10/2026 (12273 ms)
-
 ==== 4.1 Sinh 1000000 don hang trai deu 24 thang gan nhat ====
-Elapsed: 00:00:01.65
-Elapsed: 00:00:00.73
+Elapsed: 00:00:01.86
+Elapsed: 00:00:00.86
 
 ==== 4.2 Cac partition Oracle tu tao (moi thang 1 partition) ====
 
@@ -12,10 +10,10 @@ SO_PARTITION  TONG_DONG
 
 PARTITION_NAME	 NUM_ROWS     BLOCKS
 -------------- ---------- ----------
-SYS_P921	    24656	 152
-SYS_P898	    41097	 242
-SYS_P899	    42466	 249
-SYS_P900	    42466	 249
+SYS_P1136	    38355	 227
+SYS_P1113	    42466	 249
+SYS_P1114	    41096	 242
+SYS_P1115	    42467	 249
 
 ==== 4.3 Ke hoach thuc thi: doanh thu thang truoc ====
 
@@ -29,7 +27,7 @@ Plan hash value: 4045175898
 |   0 | SELECT STATEMENT    |		      |     1 |  1518	(2)|
 |   1 |  SORT AGGREGATE     |		      |     1 | 	   |
 |   2 |   FILTER	    |		      |       | 	   |
-|   3 |    TABLE ACCESS FULL| EXP_ORDERS_HEAP | 20548 |  1518	(2)|
+|   3 |    TABLE ACCESS FULL| EXP_ORDERS_HEAP | 21233 |  1518	(2)|
 --------------------------------------------------------------------
 
 PLAN_TABLE_OUTPUT
@@ -39,24 +37,24 @@ Plan hash value: 516583233
 -------------------------------------------------------------------------------------------
 | Id  | Operation		   | Name	     | Rows  | Cost (%CPU)| Pstart| Pstop |
 -------------------------------------------------------------------------------------------
-|   0 | SELECT STATEMENT	   |		     |	   1 |	  68   (2)|	  |	  |
+|   0 | SELECT STATEMENT	   |		     |	   1 |	  70   (2)|	  |	  |
 |   1 |  SORT AGGREGATE 	   |		     |	   1 |		  |	  |	  |
 |   2 |   FILTER		   |		     |	     |		  |	  |	  |
-|   3 |    PARTITION RANGE ITERATOR|		     | 20549 |	  68   (2)|   KEY |   KEY |
-|   4 |     TABLE ACCESS FULL	   | EXP_ORDERS_PART | 20549 |	  68   (2)|   KEY |   KEY |
+|   3 |    PARTITION RANGE ITERATOR|		     | 21233 |	  70   (2)|   KEY |   KEY |
+|   4 |     TABLE ACCESS FULL	   | EXP_ORDERS_PART | 21233 |	  70   (2)|   KEY |   KEY |
 -------------------------------------------------------------------------------------------
 
 ==== 4.4 Thoi gian truy van 1 thang ====
-Bang thuong   - don thang truoc 		 rows=	41097	avg=	23.76 ms
-Partition     - don thang truoc 		 rows=	41097	avg=	 1.37 ms
-Bang thuong   - ca 24 thang (khong loc) 	 rows=1000000	avg=	11.31 ms
-Partition     - ca 24 thang (khong loc) 	 rows=1000000	avg=	12.30 ms
+Bang thuong   - don thang truoc 		 rows=	42466	avg=	23.99 ms
+Partition     - don thang truoc 		 rows=	42466	avg=	 1.40 ms
+Bang thuong   - ca 24 thang (khong loc) 	 rows=1000000	avg=	12.52 ms
+Partition     - ca 24 thang (khong loc) 	 rows=1000000	avg=	12.52 ms
 
 ==== 4.5 Luu tru du lieu cu: bo don hang cua 6 thang cu nhat ====
-Xoa don truoc 2025-04-01
-Bang thuong: DELETE 224655 dong 		270 ms
-Partition: DROP 6 partition			62 ms
+Xoa don truoc 2025-05-01
+Bang thuong: DELETE 209586 dong 		196 ms
+Partition: DROP 6 partition			145 ms
 
 HEAP_CON_LAI PART_CON_LAI
 ------------ ------------
-      775345	   775345
+      790414	   790414

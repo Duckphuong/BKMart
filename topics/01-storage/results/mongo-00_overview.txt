@@ -1,28 +1,26 @@
-# 01-storage/mongo/00_overview.js — chạy lúc 06:30:45 19/10/2026 (707 ms)
-
 ==== 0.1 Storage engine và cấu hình ====
 {
   storageEngine: 'wiredTiger',
   persistent: true,
   cacheMaxMB: 3385,
-  cacheUsedMB: 2384,
+  cacheUsedMB: 122,
   journal: 'WiredTiger journal (write-ahead log) trong /data/db/journal'
 }
 
 ==== 0.2 Dữ liệu của ứng dụng: logic (BSON) vs dung lượng thật trên đĩa ====
 {
   collections: 4,
-  objects: 8667,
-  dataSizeMB: '2.89',
-  storageSizeMB: '1.80',
-  indexSizeMB: '1.18'
+  objects: 8986,
+  dataSizeMB: '2.92',
+  storageSizeMB: '0.93',
+  indexSizeMB: '1.57'
 }
 
 ==== 0.3 Từng collection (dataSize = BSON chưa nén, storageSize = đã nén trên đĩa) ====
-product_details  docs=  2000  avgDoc=  933 B  data=  1.78 MB  disk=  0.83 MB  index= 0.13 MB  compressor=snappy
-reviews          docs=  3503  avgDoc=  236 B  data=  0.79 MB  disk=  0.72 MB  index= 0.88 MB  compressor=snappy
-carts            docs=   120  avgDoc=  287 B  data=  0.03 MB  disk=  0.05 MB  index= 0.09 MB  compressor=snappy
-activity_logs    docs=  3044  avgDoc=   98 B  data=  0.29 MB  disk=  0.20 MB  index= 0.09 MB  compressor=snappy
+product_details  docs=  2000  avgDoc=  933 B  data=  1.78 MB  disk=  0.45 MB  index= 1.02 MB  compressor=snappy
+reviews          docs=  3507  avgDoc=  236 B  data=  0.79 MB  disk=  0.28 MB  index= 0.41 MB  compressor=snappy
+carts            docs=   122  avgDoc=  281 B  data=  0.03 MB  disk=  0.04 MB  index= 0.07 MB  compressor=snappy
+activity_logs    docs=  3357  avgDoc=   98 B  data=  0.32 MB  disk=  0.15 MB  index= 0.07 MB  compressor=snappy
 
 ==== 0.4 Kích thước BSON của 1 document mẫu (giới hạn 16MB / document) ====
 product_details productId=4: 1251 byte, 6 biến thể, 6 thuộc tính
@@ -58,4 +56,4 @@ product_details productId=4: 1251 byte, 6 biến thể, 6 thuộc tính
 ==== 0.5 Mỗi collection / index là 1 file .wt riêng trên đĩa ====
 dbPath = /data/db  (xem bằng: docker exec bkmart-mongo ls -la /data/db)
 product_details: statistics:table:collection-47--67873388248122817
-reviews: statistics:table:collection-49--67873388248122817
+reviews: statistics:table:collection-77--3084027882889739777

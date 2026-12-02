@@ -4,6 +4,7 @@
 --   Thiết kế B: cột kiểu JSON (native JSON / OSON của Oracle 21c+)
 --   Thiết kế C: mỗi ngành hàng 1 bảng riêng, thuộc tính là cột
 -- So sánh với MongoDB ở mongo/01_flexible_attributes.js (CÙNG công thức sinh dữ liệu).
+-- @expect-errors: ORA-01722, ORA-03302, ORA-02290 (muc 1.8 co y ghi sai kieu de minh hoa rang buoc)
 -- Không tạo index phụ (chỉ PK) để so sánh công bằng — index là topic 02.
 -- Chạy (user bkmart):
 --   docker exec -i bkmart-oracle sqlplus -s bkmart/bkmart123@FREEPDB1 @/opt/bkmart/topics/01-storage/oracle/01_flexible_attributes.sql
@@ -232,6 +233,8 @@ COMMIT;
 SET TIMING OFF
 
 PROMPT
+-- Cac lenh duoi CO Y gay loi de minh hoa rang buoc -> khong dung script khi gap loi
+WHENEVER SQLERROR CONTINUE
 PROMPT ==== 1.8 Rang buoc du lieu: thu ghi gia tri sai kieu ====
 PROMPT -- C. Bang rieng: Oracle tu chan (pages la NUMBER)
 UPDATE exp_book SET pages = 'ba tram' WHERE product_id = 3;

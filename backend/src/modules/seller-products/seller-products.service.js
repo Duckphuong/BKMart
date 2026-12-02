@@ -24,7 +24,9 @@ function buildDetails(productId, shopId, input) {
     const sku = v.sku || `${productId}-${Object.values(v.options).map(skuPart).join("-")}`;
     if (seen.has(sku)) throw HttpError.badRequest(`Biến thể bị trùng: ${sku}`);
     seen.add(sku);
-    return { sku, options: v.options, priceDelta: v.priceDelta };
+    // Giỏ hàng/ORDER_ITEMS chưa lưu phân loại nên đơn luôn tính theo PRODUCTS.price -> ép priceDelta = 0
+    // để giá hiển thị và giá thu tiền luôn khớp (kể cả khi gọi API trực tiếp).
+    return { sku, options: v.options, priceDelta: 0 };
   });
   return {
     productId, shopId,

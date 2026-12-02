@@ -44,7 +44,9 @@ async function main() {
       else command = ["exec", "-i", container, "bash", mountedPath];
       console.log(`Running ${topic}/${side}/${file}`);
       let log = "";
-      try { await execute(command, input, (chunk) => { log += chunk; }, file.endsWith(".sql")); }
+      // Script có thể khai báo lỗi CỐ Ý gây ra để minh họa, vd: -- @expect-errors: ORA-01722, ORA-02290
+      const expected = (source.match(/@expect-errors:\s*([^\r\n]+)/)?.[1] || "").match(/(?:ORA|SP2)-\d+/g) || [];
+      try { await execute(command, input, (chunk) => { log += chunk; }, file.endsWith(".sql"), expected); }
       finally { fs.writeFileSync(path.join(results, `${side}-${file.replace(/\.[^.]+$/, "")}.txt`), log); }
       count++;
     }
@@ -52,7 +54,7 @@ async function main() {
   if (!count) throw new Error("No scripts matched the requested topic/filter");
 }
 
-function execute(args, input, onOutput, scanOracleErrors) {
+function execute(args, input, onOutput, scanOracleErrors, expectedErrors = []) {
   return new Promise((resolve, reject) => {
     const child = spawn("docker", args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     let log = "";
@@ -60,7 +62,7 @@ function execute(args, input, onOutput, scanOracleErrors) {
     child.on("error", reject);
     child.stdin.on("error", () => {});
     child.on("close", (code) => {
-      const oracleError = scanOracleErrors && /^(?:ORA-\d{5}|SP2-\d{4}):/m.test(log);
+      const oracleError = scanOracleErrors && [...log.matchAll(/^((?:ORA-\d{5}|SP2-\d{4})):/gm)].some((m) => !expectedErrors.includes(m[1]));
       if (code === 0 && !oracleError) resolve();
       else reject(new Error(`Topic script failed (exit ${code}); see saved result log`));
     });

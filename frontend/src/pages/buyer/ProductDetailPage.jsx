@@ -216,9 +216,6 @@ export default function ProductDetailPage() {
                 })}
               </div>
               <span />
-              <span className="muted" style={{ fontSize: 13 }}>
-                Các mẫu cùng giá. Hãy ghi mẫu bạn chọn vào ô “Ghi chú” khi đặt hàng.
-              </span>
             </div>
           )}
 

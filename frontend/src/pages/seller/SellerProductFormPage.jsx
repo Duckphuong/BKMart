@@ -30,7 +30,6 @@ export default function SellerProductFormPage() {
   const [form, setForm] = useState(EMPTY);
   const [attrs, setAttrs] = useState([]);           // [{ key, value }]
   const [groups, setGroups] = useState([]);         // [{ key, valuesText }]  vd { key: "size", valuesText: "S, M, L" }
-  const [deltas, setDeltas] = useState({});         // { [chữ ký tổ hợp]: priceDelta }
   const [skus, setSkus] = useState({});             // giữ SKU cũ khi sửa
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -45,7 +44,6 @@ export default function SellerProductFormPage() {
     setAttrs(Object.entries(d.attributes || {}).map(([key, value]) => ({ key, value: String(value) })));
     const keys = d.variants?.length ? Object.keys(d.variants[0].options) : [];
     setGroups(keys.map((k) => ({ key: k, valuesText: [...new Set(d.variants.map((v) => v.options[k]))].join(", ") })));
-    setDeltas(Object.fromEntries((d.variants || []).map((v) => [sig(v.options), v.priceDelta || 0])));
     setSkus(Object.fromEntries((d.variants || []).map((v) => [sig(v.options), v.sku])));
   }, [existing.data]);
 
@@ -68,7 +66,8 @@ export default function SellerProductFormPage() {
       images: splitList(form.imagesText, /\n/),
       tags: splitList(form.tagsText, /,/),
       attributes: Object.fromEntries(attrs.filter((a) => a.key.trim() && String(a.value).trim()).map((a) => [a.key.trim(), parseValue(String(a.value))])),
-      variants: combos.map((options) => ({ options, priceDelta: Number(deltas[sig(options)] || 0), sku: skus[sig(options)] })),
+      // Giỏ hàng/đơn hàng chưa lưu phân loại -> mọi mẫu cùng giá bán (priceDelta = 0)
+      variants: combos.map((options) => ({ options, priceDelta: 0, sku: skus[sig(options)] })),
     };
     try {
       const saved = isEdit ? await api.put(`/seller/products/${id}`, body) : await api.post("/seller/products", body);
@@ -186,6 +185,7 @@ export default function SellerProductFormPage() {
 
       <section className="card form">
         <div className="card-title">Phân loại hàng <span className="db-tag mongo">MongoDB · variants</span></div>
+        <p className="muted" style={{ margin: 0 }}>Các mẫu dùng chung giá bán ở trên. Người mua ghi mẫu đã chọn vào ô “Ghi chú” khi đặt hàng.</p>
         {groups.map((g, i) => (
           <div className="kv-row" key={i}>
             <input className="input" aria-label="Tên nhóm phân loại" placeholder="Tên nhóm (vd: size)" value={g.key} onChange={(e) => setGroups(groups.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)))} />
@@ -202,15 +202,14 @@ export default function SellerProductFormPage() {
         {combos.length > 0 && (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr>{parsedGroups.map((g) => <th key={g.key}>{g.key}</th>)}<th>Chênh lệch giá (₫)</th><th>Giá bán</th></tr></thead>
+              <thead><tr>{parsedGroups.map((g) => <th key={g.key}>{g.key}</th>)}<th>Giá bán</th></tr></thead>
               <tbody>
                 {combos.map((o) => {
                   const k = sig(o);
                   return (
                     <tr key={k}>
                       {parsedGroups.map((g) => <td key={g.key}>{o[g.key]}</td>)}
-                      <td><input className="input" style={{ width: 140, height: 32 }} type="number" step="1000" aria-label="Chênh lệch giá" value={deltas[k] ?? 0} onChange={(e) => setDeltas({ ...deltas, [k]: e.target.value })} /></td>
-                      <td>{formatVND(basePrice + Number(deltas[k] || 0))}</td>
+                      <td>{formatVND(basePrice)}</td>
                     </tr>
                   );
                 })}

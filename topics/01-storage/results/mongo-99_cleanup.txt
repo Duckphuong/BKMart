@@ -1,0 +1,9 @@
+dropped exp_desc_snappy
+dropped exp_product_ref
+dropped exp_desc_none
+dropped exp_products
+dropped exp_desc_zstd
+dropped exp_desc_zlib
+dropped exp_desc_zstd_sorted
+dropped exp_reviews
+dropped exp_product_embed

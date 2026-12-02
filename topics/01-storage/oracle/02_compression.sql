@@ -8,6 +8,7 @@
 --   NOCOMPRESS / BASIC (chỉ nén khi nạp hàng loạt) / ADVANCED (nén cả DML thường - OLTP)
 --   x  {nạp theo thứ tự id, nạp có ORDER BY description}
 -- So sánh với MongoDB: mongo/02_compression.js (none / snappy / zlib / zstd)
+-- @expect-errors: ORA-64307 (HCC chi co tren Exadata, co y chay de chung minh)
 -- Chạy (user bkmart): ... @/opt/bkmart/topics/01-storage/oracle/02_compression.sql
 -- =====================================================================
 SET LINES 200 PAGES 200 FEEDBACK OFF SERVEROUTPUT ON VERIFY OFF
@@ -39,7 +40,10 @@ CREATE TABLE exp_desc_basic_sort ROW STORE COMPRESS BASIC    AS SELECT * FROM ex
 CREATE TABLE exp_desc_adv_sort   ROW STORE COMPRESS ADVANCED AS SELECT * FROM exp_desc_src ORDER BY description;
 SET TIMING OFF
 PROMPT -- Nen theo cot (Hybrid Columnar Compression) chi co tren Exadata / storage cua Oracle:
+-- Lenh nay CO Y loi tren may khong phai Exadata (ORA-64307) -> tam cho phep loi
+WHENEVER SQLERROR CONTINUE
 CREATE TABLE exp_desc_hcc COLUMN STORE COMPRESS FOR QUERY LOW AS SELECT * FROM exp_desc_src;
+WHENEVER SQLERROR EXIT SQL.SQLCODE
 
 BEGIN
   FOR t IN (SELECT table_name FROM user_tables WHERE table_name LIKE 'EXP_DESC%') LOOP

@@ -1,4 +1,3 @@
-# 01-storage/oracle/03_row_migration.sql — chạy lúc 06:30:32 19/10/2026 (12221 ms)
 
 ==== 3.1 Truoc khi UPDATE ====
 
@@ -9,10 +8,10 @@ EXP_MIG_P10	     10      20000	 1252		  16	     409
 EXP_MIG_P25	     25      20000	 1504		13.3	     409
 
 ==== 3.2 UPDATE: moi ghi chu dai them 80 ky tu ====
-Elapsed: 00:00:01.01
-Elapsed: 00:00:00.56
-Elapsed: 00:00:00.32
-Elapsed: 00:00:00.01
+Elapsed: 00:00:00.67
+Elapsed: 00:00:00.65
+Elapsed: 00:00:00.37
+Elapsed: 00:00:00.00
 
 ==== 3.3 So dong bi migrate (dong bi doi sang block khac) ====
 
@@ -23,9 +22,9 @@ EXP_MIG_P10	     10 	 1176	       5.9
 EXP_MIG_P25	     25 	    0		 0
 
 ==== 3.4 Hau qua: doc 2000 dong theo khoa chinh (moi dong migrate = them 1 lan doc block) ====
-EXP_MIG_P0     2000 lan doc theo PK: avg=13.5 ms
-EXP_MIG_P10    2000 lan doc theo PK: avg=11.8 ms
-EXP_MIG_P25    2000 lan doc theo PK: avg=11.8 ms
+EXP_MIG_P0     2000 lan doc theo PK: avg=11.5 ms
+EXP_MIG_P10    2000 lan doc theo PK: avg=12.0 ms
+EXP_MIG_P25    2000 lan doc theo PK: avg=11.6 ms
 
 ==== 3.5 Sua: ALTER TABLE ... MOVE sap xep lai dong vao block (cap nhat lai index) ====
 

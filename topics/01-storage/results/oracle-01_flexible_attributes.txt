@@ -1,11 +1,10 @@
-# 01-storage/oracle/01_flexible_attributes.sql — chạy lúc 06:30:04 19/10/2026 (14157 ms)
 
 ==== 1.1 Bang chung: thong tin co ban cua 100000 san pham (4 nganh: laptop, shirt, phone, book) ====
 
 ==== 1.2 Nap du lieu thuoc tinh vao 3 thiet ke ====
-A. EAV: nap thuoc tinh				     1418 ms
-B. JSON: nap thuoc tinh 			      549 ms
-C. Bang rieng: tao 4 bang + nap 		      277 ms
+A. EAV: nap thuoc tinh				     1899 ms
+B. JSON: nap thuoc tinh 			      712 ms
+C. Bang rieng: tao 4 bang + nap 		      961 ms
 
 ==== 1.3 Dung luong (segment bang + LOB + index PK), don vi MB ====
 
@@ -20,6 +19,12 @@ TABLE_NAME	       NUM_ROWS     BLOCKS AVG_ROW_LEN
 -------------------- ---------- ---------- -----------
 EXP_ATTR_EAV		 375000       1252	    18
 EXP_BOOK		  25000        244	    40
+EXP_DESC_ADV		 200000       8135	   281
+EXP_DESC_ADV_SORT	 200000       1388	   281
+EXP_DESC_BASIC		 200000       7265	   281
+EXP_DESC_BASIC_SORT	 200000       1245	   281
+EXP_DESC_NONE		 200000       8135	   281
+EXP_DESC_SRC		 200000       8135	   281
 EXP_LAPTOP		  25000        244	    31
 EXP_PHONE		  25000        118	    27
 EXP_PRODUCTS		 100000        528	    31
@@ -27,14 +32,14 @@ EXP_PRODUCTS_JSON	 100000       1882	   127
 EXP_SHIRT		  25000        103	    24
 
 ==== 1.4 Q1: laptop RAM 16GB va CPU AMD (2 dieu kien tren thuoc tinh) ====
-A. EAV	(2 lan EXISTS vao bang EAV)		 rows=	 3333	avg=	13.36 ms
-B. JSON (JSON_VALUE)				 rows=	 3333	avg=	30.58 ms
-B. JSON (dot notation)				 rows=	 3333	avg=	29.92 ms
-C. Bang rieng exp_laptop			 rows=	 3333	avg=	 0.52 ms
+A. EAV	(2 lan EXISTS vao bang EAV)		 rows=	 3333	avg=	14.96 ms
+B. JSON (JSON_VALUE)				 rows=	 3333	avg=	29.84 ms
+B. JSON (dot notation)				 rows=	 3333	avg=	27.27 ms
+C. Bang rieng exp_laptop			 rows=	 3333	avg=	 0.50 ms
 
 ==== 1.5 Q2: sach co so trang 300..400 (so sanh kieu SO) ====
-A. EAV	(phai TO_NUMBER tu chuoi)		 rows=	 4242	avg=	 5.02 ms
-B. JSON (RETURNING NUMBER)			 rows=	 4242	avg=	28.88 ms
+A. EAV	(phai TO_NUMBER tu chuoi)		 rows=	 4242	avg=	 5.26 ms
+B. JSON (RETURNING NUMBER)			 rows=	 4242	avg=	25.81 ms
 C. Bang rieng exp_book				 rows=	 4242	avg=	 0.38 ms
 
 ==== 1.6 Q3: lay DAY DU thuoc tinh cua 1 san pham (trang chi tiet) ====
@@ -64,14 +69,14 @@ PRODUCT_ID CPU				  RAM	     SSD	 WEIGHT_KG
 
 ==== 1.7 Q4: them thuoc tinh moi "warrantyMonths" cho moi laptop (thay doi schema) ====
 -- A. EAV: chi INSERT them dong, khong doi cau truc
-Elapsed: 00:00:00.38
-Elapsed: 00:00:00.00
--- B. JSON: JSON_TRANSFORM sua tung document, khong doi cau truc bang
-Elapsed: 00:00:01.19
-Elapsed: 00:00:00.01
--- C. Bang rieng: phai ALTER TABLE (DDL, khoa bang trong luc thuc hien, auto COMMIT) roi moi UPDATE
 Elapsed: 00:00:00.05
-Elapsed: 00:00:00.04
+Elapsed: 00:00:00.01
+-- B. JSON: JSON_TRANSFORM sua tung document, khong doi cau truc bang
+Elapsed: 00:00:01.34
+Elapsed: 00:00:00.00
+-- C. Bang rieng: phai ALTER TABLE (DDL, khoa bang trong luc thuc hien, auto COMMIT) roi moi UPDATE
+Elapsed: 00:00:00.03
+Elapsed: 00:00:00.72
 Elapsed: 00:00:00.00
 
 ==== 1.8 Rang buoc du lieu: thu ghi gia tri sai kieu ====
@@ -82,6 +87,7 @@ ERROR at line 1:
 ORA-01722: unable to convert string value containing 'b' to a number:
 ORA-03302: (ORA-01722 details) invalid string value: ba tram
 Help: https://docs.oracle.com/error-help/db/ora-01722/
+
 
 -- A. EAV: chap nhan het vi attr_value la chuoi -> du lieu ban
 
@@ -94,4 +100,5 @@ UPDATE exp_products_json SET attrs = JSON_TRANSFORM(attrs, SET '$.pages' = 'ba t
 ERROR at line 1:
 ORA-02290: check constraint (BKMART.CK_EXP_JSON_PAGES) violated
 Help: https://docs.oracle.com/error-help/db/ora-02290/
+
 
